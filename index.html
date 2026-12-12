@@ -1,12 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Web App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <title>HulamBai</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            sage: {
+              50:  '#F3F7F4',
+              100: '#E5EFE8',
+              200: '#C8DEC9',
+              600: '#2E6F40',
+              700: '#245A33',
+              800: '#1D4829',
+              900: '#173A21'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAFBF9] font-sans">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-[#FAFBF9]/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-sage-100 border border-sage-200 text-sage-800 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-sage-900">
+          Hulam<span class="text-sage-700">Bai</span><span class="text-sage-600">.</span>
+        </span>
+      </a>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-md relative">
+        <input
+          type="search"
+          placeholder="Search for your next course essential..."
+          class="w-full pl-3 pr-3 py-1.5 text-xs sm:text-sm bg-white border border-stone-200/90 rounded-xl text-stone-800 placeholder-stone-400 focus:outline-none focus:border-sage-600"
+        >
+      </div>
+
+      <!-- Right buttons -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">
+          + Post an item
+        </button>
+
+        <button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200/90 text-stone-800 text-xs font-semibold cursor-pointer">
+          <span class="text-stone-400 font-bold">→</span>
+          <span>Sign in</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Empty main area (we'll fill it next) -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <p class="text-stone-500 text-sm">Header is done! Main content coming next.</p>
+  </main>
+
+</body>
 </html>
