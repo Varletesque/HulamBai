@@ -157,17 +157,22 @@
                   Find your course essentials, right here on campus.
                 </p>
 
-                <div class="pt-1 flex flex-wrap items-center gap-2">
+                <div class="pt-1 flex flex-col items-start gap-2">
                   <button class="px-16 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">
                     + Post a need or listing
                   </button>
-                  <button class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-sage-50 border border-sage-200 text-sage-800 text-xs font-semibold cursor-pointer">
-                    Lend <span class="text-[10px] text-stone-400">• Help peers</span>
-                  </button>
-                  <button class="px-2 py-2.5 rounded-xl bg-white hover:bg-sage-50 border border-sage-200 text-sage-800 text-xs font-semibold cursor-pointer">
-                    Borrow <span class="text-[10px] text-stone-400">• Find lenders</span>
-                  </button>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-sage-50 border border-sage-200 text-sage-800 text-xs font-semibold cursor-pointer">
+                      Lend <span class="text-[10px] text-stone-400">• Help peers</span>
+                    </button>
+
+                    <button class="px-2 py-2.5 rounded-xl bg-white hover:bg-sage-50 border border-sage-200 text-sage-800 text-xs font-semibold cursor-pointer">
+                      Borrow <span class="text-[10px] text-stone-400">• Find lenders</span>
+                    </button>
+                  </div>
                 </div>
+
               </div>
 
               <div class="md:col-span-5 flex items-center justify-center">
@@ -175,8 +180,6 @@
                 <div class="w-48 h-40 bg-white rounded-2xl border border-sage-200 flex items-center justify-center">
                   <span class="text-4xl">📚</span>
                 </div>
-              </div>
-
             </div>
           </section>
 
@@ -216,33 +219,33 @@
               </div>
             </article>
 
-            <!-- CARD 2 -->
-            <article class="card-lift bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col">
-              <div class="h-40 bg-[#E7ECE8] flex items-center justify-center"></div>
-                  
-                  <!-- add a lab essentials default logo (if user didnt add image on card) -->
-                
+           <!-- CARD 2 -->
+          <article class="card-lift bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col">
+            <div class="h-40 bg-[#E7ECE8] flex items-center justify-center">
+
+              <!-- add a lab essentials default logo (if user didnt add image on card) -->
+
+            </div>
+            <div class="p-3.5 space-y-1.5">
+              <div class="text-[10px] font-medium text-stone-400">Nursing • Biology</div>
+              <h3 class="text-sm font-bold text-stone-900">Lab coat + stethoscope</h3>
+              <p class="text-[11px] text-stone-400">Good condition</p>
+              <div class="text-lg font-extrabold text-stone-900">₱300</div>
+            </div>
+            <div class="px-3.5 py-2.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center">IC</span>
+                <span class="font-semibold text-stone-800">Isabella C. ✓</span>
               </div>
-              <div class="p-3.5 space-y-1.5">
-                <div class="text-[10px] font-medium text-stone-400">Nursing • Biology</div>
-                <h3 class="text-sm font-bold text-stone-900">Lab coat + stethoscope</h3>
-                <p class="text-[11px] text-stone-400">Good condition</p>
-                <div class="text-lg font-extrabold text-stone-900">₱300</div>
-              </div>
-              <div class="px-3.5 py-2.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center">IC</span>
-                  <span class="font-semibold text-stone-800">Isabella C. ✓</span>
-                </div>
-                <span class="text-[10px] text-stone-400">1h ago</span>
-              </div>
-            </article>
+              <span class="text-[10px] text-stone-400">1h ago</span>
+            </div>
+          </article>
 
             <!-- CARD 3 -->
             <article class="card-lift bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col">
               <div class="h-40 bg-[#E4ECE7] flex items-center justify-center">
 
-                <!-- add a books and notes default logo (if user didnt add image on card) -->
+                <!-- add a books and default logo (if user didnt add image on card) -->
 
               </div>
               <div class="p-3.5 space-y-1.5">
@@ -265,10 +268,91 @@
 
         </main>
 
-    <!-- RIGHT BOX -->
-    <aside class="lg:col-span-3 bg-sage-50 border border-sage-200 p-4 rounded-xl">
-      <p class="text-xs font-bold text-sage-900">RIGHT BOX</p>
-      <p class="text-[11px] text-sage-700 mt-1">Meetups</p>
+        <!-- RIGHT BOX -->
+    <aside class="lg:col-span-3 space-y-5">
+
+      <!-- MEETUPS CARD -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">Your next meetups</h2>
+            <p class="text-[11px] text-stone-400">From a match to "see you there."</p>
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-sage-50 border border-sage-200/70 text-sage-700 flex items-center justify-center text-xs font-bold">
+            ◷
+          </div>
+        </div>
+
+        <!-- hardcoded meetup 1 -->
+        <div class="p-3 rounded-xl bg-[#FAFBF9] border border-stone-200/70 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-semibold text-sage-700">• Today • 2:30 PM</span>
+            <span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 font-semibold">✓ Confirmed</span>
+          </div>
+          <div class="text-xs font-bold text-stone-900">Engineering drawing kit</div>
+          <div class="flex items-center gap-1.5 text-[11px] text-stone-500">
+            <span class="w-4 h-4 rounded-full bg-stone-100 text-stone-700 text-[9px] font-bold inline-flex items-center justify-center">DR</span>
+            <span>with Daniel R.</span>
+          </div>
+          <div class="text-[10px] text-stone-400">📍 Main Library, entrance</div>
+        </div>
+
+        <!-- hardcoded meetup 2 -->
+        <div class="p-3 rounded-xl bg-[#FAFBF9] border border-stone-200/70 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-semibold text-sage-700">• Tomorrow • 10:00 AM</span>
+            <span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 font-semibold">✓ Confirmed</span>
+          </div>
+          <div class="text-xs font-bold text-stone-900">Introduction to Psychology</div>
+          <div class="flex items-center gap-1.5 text-[11px] text-stone-500">
+            <span class="w-4 h-4 rounded-full bg-stone-100 text-stone-700 text-[9px] font-bold inline-flex items-center justify-center">AT</span>
+            <span>with Alyssa T.</span>
+          </div>
+          <div class="text-[10px] text-stone-400">📍 Student Centre, lobby</div>
+        </div>
+
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">A little less awkward.</h2>
+            <p class="text-[11px] text-stone-400">Getting what you need is this easy</p>
+          </div>
+          <span class="w-7 h-7 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center text-xs">💬</span>
+        </div>
+
+        <ol class="space-y-3 text-xs">
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <div class="font-bold text-stone-800">Find it or post it</div>
+              <p class="text-[11px] text-stone-400 leading-snug">Browse essentials or tell your campus what you need.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <div class="font-bold text-stone-800">Make a campus match</div>
+              <p class="text-[11px] text-stone-400 leading-snug">Send a request. No awkward cold messages needed.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <div class="font-bold text-stone-800">Meet. Exchange. All set.</div>
+              <p class="text-[11px] text-stone-400 leading-snug">Pick a campus spot and a time that works for both.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="pt-2.5 border-t border-stone-100 flex items-center gap-2 text-[11px] text-stone-500">
+          <span class="text-sage-700 font-bold">✓</span>
+          <span>Always meet in a public spot on campus.</span>
+        </div>
+      </div>
+
     </aside>
 
   </div>
