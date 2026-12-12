@@ -80,10 +80,53 @@
     <!-- MAIN LAYOUT -->
   <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- LEFT SIDEBAR -->
-    <aside class="lg:col-span-2 bg-sage-50 border border-sage-200 p-4 rounded-xl">
-      <p class="text-xs font-bold text-sage-900">LEFT SIDEBAR</p>
-      <p class="text-[11px] text-sage-700 mt-1">Categories + nav</p>
+        <!-- LEFT SIDEBAR -->
+    <aside class="lg:col-span-2 space-y-5">
+
+      <!-- Your Campus Space -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">Your Campus Space</div>
+        <nav class="space-y-0.5 text-xs">
+          <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-sage-100 text-sage-900 font-semibold cursor-pointer">
+            <span>⊞</span> <span>Browse items</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span>☰</span> <span>My listings</span>
+          </button>
+          <button class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="flex items-center gap-2.5"><span>♡</span><span>My matches</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800">2</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span>◷</span> <span>Meetups</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span>☆</span> <span>Saved items</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Explore Categories (static for now) -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">Explore Categories</div>
+        <div class="space-y-0.5">
+          <button class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="opacity-75">📖</span> <span class="truncate">Books & notes</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="opacity-75">⚡</span> <span class="truncate">Electronics</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="opacity-75">🧪</span> <span class="truncate">Lab essentials</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="opacity-75">📐</span> <span class="truncate">Drawing & tools</span>
+          </button>
+          <button class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer">
+            <span class="opacity-75">📦</span> <span class="truncate">Others</span>
+          </button>
+        </div>
+      </div>
     </aside>
 
     <!-- CENTER -->
