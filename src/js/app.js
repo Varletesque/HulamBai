@@ -81,3 +81,72 @@ function showToast(message) {
     setTimeout(() => toast.classList.add("hidden"), 220);
   }, 2600);
 }
+
+function getFilteredListings() {
+  return state.listings.filter((item) => {
+    const matchesType = state.typeFilter === "all" || item.type === state.typeFilter;
+    const matchesCategory =
+      state.categoryFilter === "All Categories" || item.category === state.categoryFilter;
+    const text = `${item.title} ${item.category} ${item.campus} ${item.meetupSpot} ${item.description}`.toLowerCase();
+    const matchesSearch = !state.searchQuery || text.includes(state.searchQuery);
+    return matchesType && matchesCategory && matchesSearch;
+  });
+}
+
+function setTypeFilter(type) {
+  state.typeFilter = type;
+  document.querySelectorAll("[data-type-filter]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-type-filter") === type);
+  });
+  renderListings();
+}
+
+function setCategoryFilter(category) {
+  state.categoryFilter = category;
+  renderCategoryPills();
+  renderListings();
+}
+
+function renderCategoryPills() {
+  const container = $("categoryPills");
+  if (!container) return;
+  container.innerHTML = CATEGORIES.map((cat) => `
+    <button type="button" class="category-pill ${state.categoryFilter === cat ? "active" : ""}"
+      onclick="setCategoryFilter('${escapeHtml(cat)}')">
+      ${escapeHtml(cat)}
+    </button>
+  `).join("");
+}
+
+function renderListings() {
+  const grid = $("listingsGrid");
+  const countEl = $("resultsCount");
+  if (!grid) return;
+
+  const items = getFilteredListings();
+  if (countEl) countEl.textContent = `${items.length} items available`;
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><h3>No items found</h3><p>Try another keyword or reset filters.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map((item) => {
+    const isBorrow = item.type === "borrow";
+    const priceText = isBorrow ? "Borrow (Free)" : `₱${Number(item.price).toLocaleString()}`;
+    return `
+      <article class="listing-card" onclick="openDetailModal('${escapeHtml(item.id)}')">
+        <div class="listing-body">
+          <div class="listing-top-row">
+            <span class="listing-category">${escapeHtml(item.category)}</span>
+            <span class="listing-price">${escapeHtml(priceText)}</span>
+          </div>
+          <h3 class="listing-title">${escapeHtml(item.title)}</h3>
+          <p class="listing-desc">${escapeHtml(item.description)}</p>
+          <div class="meta-line"><strong>Campus:</strong> ${escapeHtml(item.campus)}</div>
+          <div class="meta-line"><strong>Meetup:</strong> ${escapeHtml(item.meetupSpot)}</div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
