@@ -3,1502 +3,467 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HulamBai — Big Semester. Smaller Spending.</title>
+  <title>HulamBai — Campus Borrow, Lend &amp; Exchange</title>
+  <!-- Tailwind CSS via CDN for responsive layout, spacing, and visual styling -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp campus UI readability -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Design tokens for warm paper (#FAF8F3) and forest sage (#265339) theme -->
   <script>
-    // Configure custom theme colors and font family before rendering
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
           },
           colors: {
-            paper: '#FAFBF9',
-            sage: {
-              50: '#F3F7F4',
-              100: '#E5EFE8',
-              200: '#C8DEC9',
-              600: '#2E6F40',
-              700: '#245A33',
-              800: '#1D4829',
-              900: '#173A21',
-            }
+            paper: '#FAF8F3',
+            paperCard: '#FFFFFF',
+            paperSubtle: '#F2EFE7',
+            sage: '#265339',
+            sageHover: '#1D422C',
+            sageSoft: '#E7EFE9',
+            ink: '#18211C',
+            inkMuted: '#5B6760',
+            line: '#E4DFD3',
+          },
+          boxShadow: {
+            xs: '0 1px 2px 0 rgba(24, 33, 28, 0.04)',
+            card: '0 6px 24px -6px rgba(24, 33, 28, 0.06), 0 2px 6px -1px rgba(24, 33, 28, 0.03)',
           }
         }
       }
     };
   </script>
-  <style>
-    /* Base typography and warm paper canvas styling */
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #FAFBF9;
-      color: #1A241E;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Soft botanical gradient mesh for the hero section */
-    .hero-mesh {
-      background:
-        radial-gradient(circle at 88% 18%, rgba(46, 111, 64, 0.12), transparent 46%),
-        radial-gradient(circle at 12% 92%, rgba(200, 222, 201, 0.45), transparent 52%),
-        #EBF2EC;
-    }
-
-    /* Smooth hover lift and border glow for item cards */
-    .card-lift {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card-lift:hover {
-      transform: translateY(-3px);
-      border-color: rgba(46, 111, 64, 0.35);
-      box-shadow: 0 14px 30px -12px rgba(23, 58, 33, 0.16);
-    }
-
-    /* Hide horizontal scrollbar on pill filter bar while preserving scroll */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+  <link rel="stylesheet" href="src/css/styles.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-sage-900 text-white text-xs font-medium shadow-lg"></div>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-[#FAFBF9]/90 backdrop-blur-md border-b border-stone-200/70">
+<body class="bg-paper text-ink antialiased selection:bg-sageSoft selection:text-sage">
+  <!-- 1. Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-line">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo & Wordmark -->
-      <a href="#" onclick="resetView(); return false;" class="flex items-center gap-2.5 shrink-0 group">
-        <div class="w-9 h-9 rounded-xl bg-sage-100 border-[1.5px] border-sage-900 text-sage-900 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="#173A21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 33 C11 32 16 28 22 28 L28 28 C30 28 30 31 28 31 L22 32"/>
-            <path d="M4 41 C10 39 14 43 20 43 C23 43 27 40 29 38"/>
-            <path d="M22 32 L32 25 L45 31 L35 39 Z" fill="#E5EFE8"/>
-            <path d="M22 32 L35 39 L35 44 L22 37 Z" fill="#C8DEC9"/>
-            <path d="M35 39 L45 31 L45 36 L35 44 Z" fill="#FAFBF9"/>
-            <path d="M60 32 C54 31 50 27 44 27 L39 28 C37 28 37 31 40 31 L44 31"/>
-            <path d="M60 39 C54 38 50 40 45 39 C43 39 42 37 42 36"/>
-          </svg>
-        </div>
-        <div class="flex flex-col leading-none">
-          <span class="text-lg font-extrabold tracking-tight text-sage-900">Hulam<span class="text-sage-700">Bai</span><span class="text-sage-600">.</span></span>
-          <span class="text-[9px] font-semibold uppercase tracking-widest text-stone-400 hidden sm:inline">Campus Exchange</span>
-        </div>
-      </a>
-
-      <!-- Search Input -->
-      <div class="flex-1 max-w-md relative">
-        <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-        </svg>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search calculators, lab coats, books..."
-          class="w-full pl-10 pr-14 py-2 text-xs sm:text-sm bg-white border border-stone-200/90 rounded-2xl text-stone-800 placeholder-stone-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-sage-600/20 focus:border-sage-600 transition-all"
-        />
-        <span class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-stone-400 bg-stone-100/90 border border-stone-200/70 px-1.5 py-0.5 rounded-md">
-          ⌘ K
-        </span>
-      </div>
-
-      <!-- Header Action Buttons -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/80 border border-emerald-200/60 text-[11px] font-medium text-emerald-800 mr-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          Campus live
-        </span>
-
+      <!-- Left: Mobile Drawer Trigger + HB Brand Logo -->
+      <div class="flex items-center gap-3 min-w-0">
         <button
+          id="mobileMenuBtn"
           type="button"
-          onclick="openPostModal('borrow')"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sage-700 hover:bg-sage-800 active:scale-[0.99] text-white text-xs font-semibold shadow-sm shadow-sage-900/10 transition-all cursor-pointer"
+          aria-label="Toggle navigation menu"
+          class="lg:hidden p-2.5 rounded-xl border border-line bg-paperCard hover:bg-paperSubtle text-ink transition cursor-pointer"
         >
-          <span class="text-sm leading-none">+</span>
-          <span>Post an item</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
 
         <button
+          id="brandLogoBtn"
           type="button"
-          onclick="openAuthModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200/90 text-stone-800 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+          class="flex items-center gap-2.5 text-left cursor-pointer group"
         >
-          <span id="header-auth-icon" class="text-sage-700 font-bold">→</span>
-          <span id="header-auth-label">Sign in</span>
+          <img
+            src="src/assets/icons/HulamBai-logo.png"
+            alt="HulamBai logo"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-contain shrink-0 transition"
+          />
+          <div class="leading-tight">
+            <div class="font-extrabold text-base sm:text-lg tracking-tight text-ink flex items-center gap-1.5">
+              <span>HulamBai</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sageSoft text-sage">
+                Campus
+              </span>
+            </div>
+            <p class="text-[11px] text-inkMuted hidden sm:block">Borrow · Lend · Exchange</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Desktop Search Bar with Clear Button -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search calculators, lab coats, books, kits..."
+            class="w-full rounded-xl bg-paperCard border border-line pl-9 pr-8 py-2 text-sm text-ink placeholder-inkMuted focus:outline-none focus:border-sage transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-inkMuted hover:text-ink px-1.5 py-0.5 rounded-md hover:bg-paperSubtle cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: + Post Item CTA + Sign In / Active User Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button
+          id="openPostModalBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-sage hover:bg-sageHover text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer whitespace-nowrap"
+        >
+          + Post item
+        </button>
+        <button
+          id="authBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-paperCard hover:bg-paperSubtle border border-line text-xs sm:text-sm font-semibold text-ink transition cursor-pointer whitespace-nowrap"
+        >
+          Sign in
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar with Clear Button -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative w-full">
+        <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35" />
+        </svg>
+        <input
+          id="mobileSearchInput"
+          type="text"
+          placeholder="Search campus essentials..."
+          class="w-full rounded-xl bg-paperCard border border-line pl-8 pr-8 py-2 text-sm text-ink placeholder-inkMuted focus:outline-none focus:border-sage"
+        />
+        <button
+          id="mobileClearSearchBtn"
+          type="button"
+          aria-label="Clear mobile search"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-inkMuted hover:text-ink px-1 cursor-pointer"
+        >
+          ✕
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace Layout -->
-  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Main Three-Column App Shell -->
+  <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+    <!-- Mobile Drawer Backdrop -->
+    <div
+      id="mobileDrawerBackdrop"
+      class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+    ></div>
 
-    <!-- Left Sidebar -->
-    <aside class="lg:col-span-2 space-y-5 lg:sticky lg:top-22">
-      <div class="bg-white/80 rounded-2xl border border-stone-200/70 p-2.5 shadow-2xs">
-        <div class="px-2.5 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">Your Campus Space</div>
-        <nav class="space-y-1 text-xs">
-          <button type="button" onclick="setSpaceNav('browse')" data-space="browse" class="space-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-sage-100 text-sage-900 font-semibold cursor-pointer transition-colors">
-            <span>⊞</span>
-            <span>Browse items</span>
+    <!-- 2. Left Navigation Sidebar / Slide-Out Mobile Drawer -->
+    <aside
+      id="leftSidebar"
+      class="fixed lg:sticky lg:top-20 lg:self-start inset-y-0 left-0 z-40 w-64 shrink-0 bg-paper lg:bg-transparent border-r border-line lg:border-r-0 p-4 sm:p-5 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+    >
+      <div class="sticky top-20 space-y-6">
+        <div class="flex items-center justify-between lg:hidden pb-2 border-b border-line">
+          <span class="text-xs font-bold uppercase tracking-wider text-inkMuted">Navigation</span>
+          <button id="closeMobileMenuBtn" type="button" aria-label="Close navigation menu" class="text-sm text-inkMuted hover:text-ink px-2 py-1 rounded-lg hover:bg-paperSubtle cursor-pointer">
+            ✕
           </button>
-          <button type="button" onclick="setSpaceNav('listings')" data-space="listings" class="space-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer transition-colors">
-            <span>☰</span>
-            <span>My listings</span>
-          </button>
-          <button type="button" onclick="setSpaceNav('matches')" data-space="matches" class="space-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer transition-colors">
+        </div>
+
+        <nav aria-label="Main sections" class="space-y-1">
+          <button
+            id="navBrowseBtn"
+            type="button"
+            data-nav="browse"
+            class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-sageSoft text-sage"
+          >
             <span class="flex items-center gap-2.5">
-              <span>♡</span>
+              <img src="src/assets/icons/browse-icon.png" alt="" class="w-5 h-6 object-contain shrink-0 icon-tint-sage" />
+              <span>Browse items</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="listings"
+            class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-inkMuted hover:text-ink hover:bg-paperSubtle transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5">
+              <img src="src/assets/icons/listings-icon.png" alt="" class="w-4.2 h-5 object-contain shrink-0 icon-tint-muted" />
+              <span>My listings</span>
+            </span>
+            <span id="navListingsCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-paperSubtle text-inkMuted">0</span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="matches"
+            class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-inkMuted hover:text-ink hover:bg-paperSubtle transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5">
+              <img src="src/assets/icons/matches-icon.png" alt="" class="w-4 h-4 object-contain shrink-0 icon-tint-muted" />
               <span>My matches</span>
             </span>
-            <span id="nav-matches-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800">2</span>
+            <span id="navMatchesCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sageSoft text-sage">2</span>
           </button>
-          <button type="button" onclick="scrollToMeetups()" data-space="meetups" class="space-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer transition-colors">
-            <span>◷</span>
-            <span>Meetups</span>
+
+          <button
+            type="button"
+            data-nav="meetups"
+            class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-inkMuted hover:text-ink hover:bg-paperSubtle transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5">
+              <img src="src/assets/icons/meetups-icon.png" alt="" class="w-4 h-4 object-contain shrink-0 icon-tint-muted" />
+              <span>Meetups</span>
+            </span>
+            <span id="navMeetupsCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-paperSubtle text-inkMuted">2</span>
           </button>
-          <button type="button" onclick="setSpaceNav('saved')" data-space="saved" class="space-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer transition-colors">
-            <span>☆</span>
-            <span>Saved items</span>
+
+          <button
+            type="button"
+            data-nav="saved"
+            class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-inkMuted hover:text-ink hover:bg-paperSubtle transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2.5">
+              <img src="src/assets/icons/saved-icon.png" alt="" class="w-4 h-4 object-contain shrink-0 icon-tint-muted" />
+              <span>Saved items</span>
+            </span>
+            <span id="navSavedCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-paperSubtle text-inkMuted">0</span>
           </button>
         </nav>
-      </div>
 
-      <div class="bg-white/80 rounded-2xl border border-stone-200/70 p-2.5 shadow-2xs">
-        <div class="px-2.5 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">Explore Categories</div>
-        <div id="sidebar-categories" class="space-y-1"></div>
-      </div>
 
-      <div class="p-4 rounded-2xl bg-gradient-to-br from-[#EDF4EE] to-[#E3EDE5] border border-sage-200/80 space-y-2 shadow-2xs">
-        <div class="w-7 h-7 rounded-lg bg-white/80 text-sage-800 text-xs font-bold flex items-center justify-center">↗</div>
-        <div class="text-xs font-bold text-stone-900 leading-snug">A little help goes a long way.</div>
-        <p class="text-[11px] text-stone-600 leading-relaxed">That extra calculator could be someone's semester saver.</p>
-        <button type="button" onclick="openLendToStudentsModal()" class="pt-0.5 text-[11px] font-bold text-sage-800 hover:text-sage-950 inline-flex items-center gap-1 cursor-pointer">
-          <span>Pass it on</span>
-          <span>→</span>
-        </button>
+        <!-- Campus Safety Tip Card -->
+        <div class="rounded-2xl bg-paperCard border border-line p-4 space-y-2 shadow-xs">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sage">
+            <span>
+              <img src="src/assets/icons/safe-handoffs-icon.png" alt="" class="w-4 h-4 object-contain shrink-0 icon-tint-muted icon-tint-muted" />
+            </span>
+            <span>Safe Handoffs</span>
+          </div>
+          <p class="text-xs text-inkMuted leading-relaxed">
+            Meet at busy campus spots like the Main Library entrance or Student Center lobby during daylight hours.
+          </p>
+        </div>
       </div>
     </aside>
 
-    <!-- Center Feed -->
-    <main class="lg:col-span-7 space-y-6 min-w-0">
-      <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-stone-400 px-1">
-        <span>Your Campus. Your Community.</span>
-        <span class="normal-case font-medium text-stone-500">✓ Student-verified. Campus-trusted.</span>
-      </div>
-
-      <!-- Hero Banner -->
-      <section class="hero-mesh rounded-3xl border border-sage-200/80 p-6 sm:p-8 relative overflow-hidden shadow-xs">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
-          <div class="md:col-span-7 space-y-3.5">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 border border-sage-200/70 text-[10px] font-bold uppercase tracking-wider text-sage-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span>
-              LESS SPENDING. MORE SHARING.
+    <!-- Central Discovery & Workspace Column -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- 3. Hero Banner (Shown in Browse mode) -->
+      <section
+        id="heroBanner"
+        class="rounded-3xl bg-paperCard border border-line p-6 sm:p-8 shadow-card"
+      >
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 lg:gap-8">
+          <div class="space-y-3 max-w-xl flex-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sageSoft text-sage text-xs font-semibold">
+              <span>🎓</span>
+              <span>Peer-to-peer campus sharing</span>
             </div>
-            <h1 class="text-3xl sm:text-[40px] font-extrabold tracking-tight text-stone-900 leading-[1.06]">
-              Big semester.<br />
-              <span class="text-sage-700">Smaller spending.</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+              Borrow what you need. Share what you have to spare."
             </h1>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-md">
-              Borrow what you need. Sell what you don't.<br />
-              Find your course essentials, right here on campus.
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+              Connect with fellow students for textbooks, lab gear, scientific calculators, and drawing kits—without buying brand-new every semester.
             </p>
 
-            <div class="pt-1 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-3 pt-2">
               <button
+                id="heroBrowseBtn"
                 type="button"
-                onclick="openPostModal('borrow')"
-                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold shadow-sm shadow-sage-900/15 transition-all cursor-pointer"
+                class="px-4 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold shadow-xs transition cursor-pointer"
               >
-                <span>+ Post a need or listing</span>
+                Browse items
               </button>
-
               <button
+                id="heroPostBtn"
                 type="button"
-                onclick="openLendToStudentsModal()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/95 hover:bg-white border border-sage-200/90 text-sage-900 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+                class="px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] border border-line text-ink text-sm font-semibold transition cursor-pointer"
               >
-                <span>Lend</span>
-                <span class="text-[10px] text-stone-400">• Help peers</span>
+                List an item
               </button>
-
-              <button
-                type="button"
-                onclick="openBorrowFromPeersModal()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/95 hover:bg-white border border-sage-200/90 text-sage-900 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
-              >
-                <span>Borrow</span>
-                <span class="text-[10px] text-stone-400">• Find lenders</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="scrollToFeed()"
-                class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-stone-700 hover:text-sage-800 cursor-pointer"
-              >
-                <span>Explore items</span>
-                <span>→</span>
-              </button>
-            </div>
-
-            <div class="pt-1 flex items-center gap-2.5 text-[11px] text-stone-600">
-              <div class="flex -space-x-1.5">
-                <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold flex items-center justify-center ring-2 ring-[#EBF2EC]">A</span>
-                <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 text-[9px] font-bold flex items-center justify-center ring-2 ring-[#EBF2EC]">M</span>
-                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold flex items-center justify-center ring-2 ring-[#EBF2EC]">C</span>
-                <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-800 text-[9px] font-bold flex items-center justify-center ring-2 ring-[#EBF2EC]">J</span>
-              </div>
-              <span><strong class="text-stone-900 font-semibold">1,200+</strong> students sharing smarter</span>
             </div>
           </div>
 
-          <div class="md:col-span-5 flex items-center justify-center">
-            <svg class="w-52 h-44 drop-shadow-2xs" viewBox="0 0 220 175" fill="none">
-              <rect x="24" y="42" width="44" height="62" rx="6" fill="#E8C58E" stroke="#C8A26A" stroke-width="1.5"/>
-              <path d="M52 104L92 38L128 58L88 124H52V104Z" fill="#F6EFE2" stroke="#D5C7B0" stroke-width="1.5"/>
-              <path d="M72 78L94 88L82 108L60 98L72 78Z" fill="#5D8A68"/>
-              <rect x="118" y="36" width="54" height="88" rx="10" fill="#1E2B24"/>
-              <rect x="126" y="46" width="38" height="24" rx="4" fill="#9BB0A5"/>
-              <circle cx="132" cy="82" r="3.5" fill="#DCE4E0"/>
-              <circle cx="145" cy="82" r="3.5" fill="#DCE4E0"/>
-              <circle cx="158" cy="82" r="3.5" fill="#34D399"/>
-              <circle cx="132" cy="95" r="3.5" fill="#DCE4E0"/>
-              <circle cx="145" cy="95" r="3.5" fill="#DCE4E0"/>
-              <circle cx="158" cy="95" r="3.5" fill="#DCE4E0"/>
-              <circle cx="132" cy="108" r="3.5" fill="#DCE4E0"/>
-              <circle cx="145" cy="108" r="3.5" fill="#DCE4E0"/>
-              <circle cx="158" cy="108" r="3.5" fill="#DCE4E0"/>
-              <circle cx="176" cy="34" r="14" fill="#2E6F40"/>
-              <path d="M170 34L174.5 38.5L182 30" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="92" y="128" width="112" height="36" rx="10" fill="#FFFFFF" stroke="#DCE6DF"/>
-              <text x="104" y="144" fill="#245A33" font-size="9.5" font-weight="700">Good for your wallet.</text>
-              <text x="104" y="156" fill="#78837C" font-size="8.5">Good for your campus.</text>
-            </svg>
+          <!-- Right-Hand Editorial Illustration / Hero Banner Image -->
+          <!-- Right-Hand Editorial Illustration / Hero Banner Image -->
+          <div class="w-full md:w-64 lg:w-72 shrink-0">
+            <div class="relative rounded-2xl bg-[#E7EFE9]/85 border border-line/90 overflow-hidden h-48 sm:h-52 shadow-xs flex items-center justify-center p-4">
+              <img
+                id="heroBannerImg"
+                src="src/assets/icons/hero-banner.png"
+                alt="Borrow what you need, share what you don't on campus"
+                class="w-33 h-33 sm:w-40 sm:h-40 object-contain select-none"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Feed Header & Filters -->
-      <section id="feed-section" class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <!-- 4. Explore Items Feed & Workspace Section -->
+      <section id="feed-section" tabindex="-1" class="space-y-5 focus:outline-none">
+        <!-- Dynamic View Title/Subtitle & Live on Campus Indicator -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 class="text-xl font-extrabold tracking-tight text-stone-900">Find your next essential</h2>
-            <p class="text-xs text-stone-500 mt-0.5">A little less retail. A lot more community.</p>
+            <h2 id="viewTitle" class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink">
+              Explore items
+            </h2>
+            <p id="viewSubtitle" class="text-sm text-inkMuted mt-0.5">
+              Fresh listings shared across campus today.
+            </p>
           </div>
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sage-800 bg-sage-50 border border-sage-200/70 px-2.5 py-0.5 rounded-full self-start sm:self-auto">
-            <span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span>
-            Live on campus
-          </span>
+
+          <div class="flex items-center gap-2 text-xs font-medium text-inkMuted shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Live on campus</span>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex items-center p-1 rounded-2xl bg-stone-100/90 border border-stone-200/80">
-            <button type="button" onclick="setTypeFilter('all')" data-type="all" class="type-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-stone-900 shadow-2xs cursor-pointer transition-all">
-              ⊞ All
+        <!-- Type Filter Tabs + Sort Dropdown -->
+        <div
+          id="filterControlsBar"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line"
+        >
+          <div class="inline-flex items-center flex-wrap p-1 rounded-2xl bg-paperSubtle border border-line self-start">
+            <button
+              type="button"
+              data-type-filter="All"
+              class="type-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-paperCard text-ink shadow-xs transition cursor-pointer"
+            >
+              <span>All</span>
             </button>
-            <button type="button" onclick="setTypeFilter('borrow')" data-type="borrow" class="type-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer transition-all">
-              ↻ Borrow
+            <button
+              type="button"
+              data-type-filter="Borrow"
+              class="type-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-inkMuted hover:text-ink transition cursor-pointer"
+            >
+              <span>Borrow</span>
             </button>
-            <button type="button" onclick="setTypeFilter('lend')" data-type="lend" class="type-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer transition-all">
-              ↗ Lend
+            <button
+              type="button"
+              data-type-filter="Lend"
+              class="type-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-inkMuted hover:text-ink transition cursor-pointer"
+            >
+              <span>Lend</span>
             </button>
-            <button type="button" onclick="setTypeFilter('sell')" data-type="sell" class="type-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer transition-all">
-              ◫ Buy / Sell
+            <button
+              type="button"
+              data-type-filter="Buy / Sell"
+              class="type-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-inkMuted hover:text-ink transition cursor-pointer"
+            >
+              <span>Buy / Sell</span>
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5 text-xs text-stone-500 bg-white px-3 py-1.5 rounded-xl border border-stone-200/80">
-            <span>Sort:</span>
-            <select id="sort-select" onchange="renderItems()" class="bg-transparent font-semibold text-stone-800 focus:outline-none cursor-pointer">
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <label for="sortSelect" class="text-xs font-medium text-inkMuted">Sort by:</label>
+            <select
+              id="sortSelect"
+              class="rounded-xl bg-paperCard border border-line px-3 py-1.5 text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:border-sage cursor-pointer"
+            >
               <option value="recent">Most recent</option>
+              <option value="title">Title (A–Z)</option>
               <option value="price-low">Price: Low to high</option>
-              <option value="price-high">Price: High to low</option>
             </select>
           </div>
         </div>
 
-        <div id="pill-categories" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
-
-        <div class="flex items-center justify-between text-[11px] text-stone-400 pt-0.5 px-0.5">
-          <span id="results-count">8 essentials to discover</span>
-          <span>📍 Campus Feed</span>
+        <!-- Horizontal Category Filter Chips -->
+        <div id="categoryChipsRow" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Rendered dynamically -->
         </div>
 
-        <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <!-- Item Count Label Row -->
+        <div id="countCampusRow" class="flex items-center justify-between gap-2 text-xs text-inkMuted">
+          <span id="resultsCountLabel">4 essentials to discover</span>
+        </div>
 
-        <div class="pt-4 text-center text-[11px] text-stone-400">
-          ✓ Real students. Real essentials. A little campus kindness.
+        <!-- Scrollable Feed Container -->
+        <div id="feedContainer" class="feed-scroll-area space-y-4 pr-2">
+          <!-- Rendered dynamically -->
         </div>
       </section>
-    </main>
 
-    <!-- Right Rail -->
-    <aside id="meetups-rail" class="lg:col-span-3 space-y-5 lg:sticky lg:top-22">
-      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3 shadow-2xs">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-stone-900">Your next meetups</h2>
-            <p class="text-[11px] text-stone-400">From a match to "see you there."</p>
-          </div>
-          <div class="w-8 h-8 rounded-xl bg-sage-50 border border-sage-200/80 text-sage-700 flex items-center justify-center text-xs font-bold">
-            ◷
-          </div>
-        </div>
-
-        <div id="meetups-list" class="space-y-2.5"></div>
-
-        <button type="button" onclick="showToast('Showing all scheduled campus meetups.')" class="w-full pt-2 border-t border-stone-100 text-[11px] font-semibold text-stone-500 hover:text-sage-800 flex items-center justify-center gap-1 cursor-pointer">
-          <span>View all meetups</span>
-          <span>→</span>
+      <!-- Toast Notification Bar -->
+      <div
+        id="statusToastBar"
+        role="status"
+        aria-live="polite"
+        class="hidden toast-anim rounded-2xl bg-sageSoft border border-sage/20 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-sage font-medium"
+      >
+        <span id="statusToastText">Ready</span>
+        <button id="dismissToastBtn" type="button" class="text-xs font-bold hover:underline cursor-pointer">
+          Dismiss
         </button>
       </div>
+    </main>
 
-      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3.5 shadow-2xs">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-stone-900">A little less awkward.</h2>
-            <p class="text-[11px] text-stone-400">Getting what you need is this easy</p>
+    <!-- 5. Right Desktop Info Rail -->
+    <aside class="hidden xl:block w-80 shrink-0 border-l border-line p-5">
+      <div class="sticky top-20 space-y-5">
+        <!-- Upcoming Meetups Card -->
+        <div class="rounded-2xl bg-paperCard border border-line p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-ink">Upcoming meetups</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sageSoft text-sage">Confirmed</span>
           </div>
-          <span class="w-7 h-7 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center text-xs">💬</span>
+
+          <div id="railMeetupsList" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <button
+            id="viewAllMeetupsBtn"
+            type="button"
+            class="w-full py-2 px-3 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] border border-line text-xs font-semibold text-ink transition cursor-pointer"
+          >
+            View all meetups
+          </button>
         </div>
 
-        <ol class="space-y-3 text-xs">
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <div>
-              <div class="font-bold text-stone-800">Find it or post it</div>
-              <p class="text-[11px] text-stone-400 leading-snug">Browse essentials or tell your campus what you need.</p>
-            </div>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <div>
-              <div class="font-bold text-stone-800">Make a campus match</div>
-              <p class="text-[11px] text-stone-400 leading-snug">Send a request. No awkward cold messages needed.</p>
-            </div>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <div>
-              <div class="font-bold text-stone-800">Meet. Exchange. All set.</div>
-              <p class="text-[11px] text-stone-400 leading-snug">Pick a campus spot and a time that works for both.</p>
-            </div>
-          </li>
-        </ol>
-
-        <div class="pt-2.5 border-t border-stone-100 flex items-center gap-2 text-[11px] text-stone-500">
-          <span class="text-sage-700 font-bold">✓</span>
-          <span>Always meet in a public spot on campus.</span>
+        <!-- Campus Matches Card -->
+        <div class="rounded-2xl bg-paperCard border border-line p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-ink">Campus matches</h3>
+            <button
+              id="railGoMatchesBtn"
+              type="button"
+              class="text-xs font-semibold text-sage hover:underline cursor-pointer"
+            >
+              See all
+            </button>
+          </div>
+          <p class="text-xs text-inkMuted leading-relaxed">
+            Peers who match your requested or saved items are ready to coordinate a campus handoff.
+          </p>
         </div>
-      </div>
-
-      <div class="px-2 py-2 text-center space-y-1">
-        <div class="text-xs font-semibold text-stone-600">♡ Less noise. More possibilities.</div>
-        <div class="text-[10px] text-stone-400">That's the HulamBai way.</div>
       </div>
     </aside>
   </div>
 
-  <!-- Footer -->
-  <footer class="border-t border-stone-200/70 bg-[#FAFBF9] mt-8">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400">
-      <span>A smarter semester starts with each other.</span>
-      <span>Borneo Bay Cebong</span>
-    </div>
-  </footer>
+  <!-- Scroll-to-Top Floating Button -->
+  <button
+    id="scrollTopBtn"
+    type="button"
+    aria-label="Scroll to top"
+    class="hidden fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-sage hover:bg-sageHover text-white shadow-lg flex items-center justify-center text-base font-bold transition cursor-pointer"
+  >
+    ↑
+  </button>
 
-  <!-- Modal: Lend to Fellow Students -->
-  <div id="lend-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-lg overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-stone-900">Lend to Fellow Students</h3>
-          <p class="text-[11px] text-stone-400">Offer an item to a classmate looking to borrow, or post something you can lend</p>
-        </div>
-        <button type="button" onclick="closeLendModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-        <div id="lend-requests-list" class="space-y-2.5"></div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-stone-500">Have an item ready to lend anytime?</span>
-          <button
-            type="button"
-            onclick="closeLendModal(); openPostModal('lend');"
-            class="px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer"
-          >
-            + Post an Item to Lend
-          </button>
-        </div>
-      </div>
+  <!-- 6. Modal Backdrop & Dialog Card -->
+  <div
+    id="modalBackdrop"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div
+      id="modalCard"
+      role="dialog"
+      aria-modal="true"
+      class="modal-anim w-full max-w-lg rounded-3xl bg-paperCard border border-line p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+    >
+      <!-- Dynamic Modal Content -->
     </div>
   </div>
 
-  <!-- Modal: Borrow Dashboard -->
-  <div id="borrow-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-stone-900">Borrow Dashboard — Students Offering to Lend</h3>
-          <p class="text-[11px] text-stone-400">Browse fellow students who have items ready to lend and request a campus handoff</p>
-        </div>
-        <button type="button" onclick="closeBorrowModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-        <div id="lenders-dashboard-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-        <details class="rounded-xl border border-stone-200/80 bg-stone-50/70 p-3.5">
-          <summary class="text-xs font-bold text-stone-800 cursor-pointer select-none">
-            Don’t see what you need? Post a borrow request instead →
-          </summary>
-          <form onsubmit="submitQuickBorrowRequest(event)" class="mt-3 pt-3 border-t border-stone-200/70 space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">What do you want to borrow?</label>
-              <input id="quick-borrow-title" type="text" required placeholder="e.g., Scientific calculator, T-square, Lab coat" class="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-sage-600" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">Course / Subject</label>
-                <input id="quick-borrow-course" type="text" required placeholder="e.g., Math 101" class="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-sage-600" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">How long do you need it?</label>
-                <input id="quick-borrow-duration" type="text" required placeholder="e.g., 2 days" class="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-sage-600" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">Preferred Campus Meetup Spot</label>
-              <input id="quick-borrow-spot" type="text" required value="Main Library, entrance" placeholder="e.g., Main Library, entrance" class="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-sage-600" />
-            </div>
-            <div class="flex justify-end gap-2">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">Post Borrow Request</button>
-            </div>
-          </form>
-        </details>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Post Need or Listing -->
-  <div id="post-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-stone-900">Post a Need or Listing</h3>
-          <p class="text-[11px] text-stone-400">Share with verified students on campus</p>
-        </div>
-        <button type="button" onclick="closePostModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
-      </div>
-      <form id="post-form" onsubmit="submitPost(event)" class="p-5 space-y-3">
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-stone-100 rounded-xl">
-          <button type="button" id="form-type-borrow" onclick="setFormType('borrow')" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-sage-800 shadow-2xs cursor-pointer">
-            Borrow / Lend
-          </button>
-          <button type="button" id="form-type-sell" onclick="setFormType('sell')" class="py-1.5 rounded-lg text-xs font-medium text-stone-600 cursor-pointer">
-            Sell Item
-          </button>
-        </div>
-        <input type="hidden" id="form-type-val" value="borrow" />
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Item Name</label>
-          <input id="form-title" type="text" required placeholder="e.g., Scientific calculator or Lab gown" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Course / Subject</label>
-            <input id="form-course" type="text" required placeholder="e.g., MATH 101" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Category</label>
-            <select id="form-category" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600">
-              <option value="Books & notes">Books & notes</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Lab essentials">Lab essentials</option>
-              <option value="Drawing & tools">Drawing & tools</option>
-              <option value="Others">Others</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Condition / Need</label>
-            <input id="form-condition" type="text" required placeholder="e.g., Needed for 2 days" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-          </div>
-          <div>
-            <label id="form-price-label" class="block text-xs font-semibold text-stone-700 mb-1">Duration / Note</label>
-            <input id="form-price" type="text" required placeholder="e.g., 2 days" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Campus Meetup Spot</label>
-          <input id="form-spot" type="text" required value="Main Library, entrance" placeholder="e.g., Main Library, entrance" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="form-image" class="block text-xs font-semibold text-stone-700">Item Photo (Optional)</label>
-            <button type="button" id="form-image-clear" onclick="clearFormImage()" class="hidden text-[11px] font-semibold text-stone-500 hover:text-rose-600 cursor-pointer">
-              Remove photo
-            </button>
-          </div>
-          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200 overflow-hidden">
-            <div id="form-image-preview" class="hidden w-12 h-12 rounded-xl bg-white border border-stone-200 items-center justify-center overflow-hidden shrink-0"></div>
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <label
-                for="form-image"
-                class="inline-flex items-center px-3 py-1.5 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 shrink-0 cursor-pointer transition-colors"
-              >
-                Choose File
-              </label>
-              <span id="form-image-filename" class="text-xs text-stone-400 truncate">No file chosen</span>
-              <input
-                id="form-image"
-                type="file"
-                accept="image/*"
-                onchange="handleFormImageChange(event)"
-                class="sr-only"
-              />
-            </div>
-          </div>
-          <input type="hidden" id="form-image-data" value="" />
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closePostModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">Publish</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Match & Schedule Campus Meetup -->
-  <div id="match-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-        <div>
-          <span id="match-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-50 text-sage-800 border border-sage-200/80 mb-1">• FOR SALE</span>
-          <h3 id="match-title" class="text-sm font-bold text-stone-900">Item Title</h3>
-          <p id="match-meta" class="text-[11px] text-stone-400">Course • Peer</p>
-        </div>
-        <button type="button" onclick="closeMatchModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
-      </div>
-      <form onsubmit="scheduleMeetup(event)" class="p-5 space-y-3">
-        <div id="match-price" class="text-xs font-semibold text-sage-800 bg-sage-50 border border-sage-200/70 rounded-xl px-3 py-2"></div>
-
-        <div>
-          <label for="match-spot" class="block text-xs font-semibold text-stone-700 mb-1">Campus Meetup Spot</label>
-          <input id="match-spot" type="text" required placeholder="e.g., Main Library, entrance" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600" />
-        </div>
-
-        <div>
-          <label for="match-slot" class="block text-xs font-semibold text-stone-700 mb-1">Time Slot</label>
-          <select id="match-slot" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600">
-            <option value="Today • 3:00 PM">Today • 3:00 PM</option>
-            <option value="Today • 5:00 PM">Today • 5:00 PM</option>
-            <option value="Tomorrow • 10:30 AM">Tomorrow • 10:30 AM</option>
-            <option value="Tomorrow • 1:30 PM">Tomorrow • 1:30 PM</option>
-          </select>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeMatchModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">Cancel</button>
-          <button id="match-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">
-            Request & Schedule Meetup
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Student Sign In -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-stone-900">Sign in to HulamBai</h3>
-          <p class="text-[11px] text-stone-400">Use Student ID, University/Personal Email, or Gmail</p>
-        </div>
-        <button type="button" onclick="closeAuthModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-3">
-        <div id="signed-in-bar" class="hidden px-3 py-2 rounded-xl bg-sage-50 border border-sage-200/80 flex items-center justify-between text-xs">
-          <span id="signed-in-text" class="font-semibold text-sage-900">Signed in</span>
-          <button type="button" onclick="signOutUser()" class="text-rose-600 font-semibold hover:underline cursor-pointer">Sign out</button>
-        </div>
-
-        <button
-          type="button"
-          onclick="signInGmail()"
-          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span class="font-bold text-sage-700">G</span>
-          <span>Continue with Gmail</span>
-        </button>
-
-        <div class="text-center text-[10px] uppercase tracking-wider text-stone-400">or Student ID / Email</div>
-
-        <form onsubmit="signInCredential(event)" class="space-y-3">
-          <div>
-            <label for="auth-credential" class="block text-xs font-semibold text-stone-700 mb-1">Student ID or Email</label>
-            <input
-              id="auth-credential"
-              type="text"
-              required
-              placeholder="e.g., 2026-04192 or maya@campus.edu.ph"
-              class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600"
-            />
-          </div>
-          <div>
-            <label for="auth-password" class="block text-xs font-semibold text-stone-700 mb-1">Password</label>
-            <div class="relative">
-              <input
-                id="auth-password"
-                type="password"
-                required
-                placeholder="Enter your password"
-                class="w-full pl-3 pr-14 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage-600"
-              />
-              <button
-                type="button"
-                id="toggle-password-btn"
-                onclick="togglePasswordVisibility()"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-stone-500 hover:text-sage-800 px-1.5 py-0.5 rounded-md cursor-pointer"
-              >
-                Show
-              </button>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeAuthModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer">Sign In</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Available item categories across sidebar, filter pills, and post form
-    const categories = [
-      { name: 'Books & notes', icon: '📖' },
-      { name: 'Electronics', icon: '⚡' },
-      { name: 'Lab essentials', icon: '🧪' },
-      { name: 'Drawing & tools', icon: '📐' },
-      { name: 'Others', icon: '📦' }
-    ];
-
-    // Initial campus listings (borrow requests, lend offers, and items for sale)
-    let items = [
-      {
-        id: '1',
-        type: 'sell',
-        title: 'Casio fx-991ES Plus',
-        course: 'Engineering • Math 101',
-        category: 'Electronics',
-        condition: 'Like new',
-        priceText: '₱650',
-        priceNum: 650,
-        subLabel: 'one-time purchase',
-        peer: 'Miguel R.',
-        initials: 'MR',
-        yearDept: '3rd year • Engineering',
-        timeAgo: '25m ago',
-        spot: 'Main Library, entrance',
-        art: 'calc'
-      },
-      {
-        id: '2',
-        type: 'sell',
-        title: 'Lab coat + stethoscope',
-        course: 'Nursing • Biology',
-        category: 'Lab essentials',
-        condition: 'Good condition',
-        priceText: '₱300',
-        priceNum: 300,
-        subLabel: 'one-time purchase',
-        peer: 'Isabella C.',
-        initials: 'IC',
-        yearDept: '4th year • Nursing',
-        timeAgo: '1h ago',
-        spot: 'Science Building lobby',
-        art: 'coat'
-      },
-      {
-        id: '3',
-        type: 'sell',
-        title: 'Calculus: Early Transcendentals',
-        course: 'Mathematics • MATH 101',
-        category: 'Books & notes',
-        condition: 'Lightly used',
-        priceText: '₱450',
-        priceNum: 450,
-        subLabel: 'one-time purchase',
-        peer: 'Joshua D.',
-        initials: 'JD',
-        yearDept: '3rd year • Computer Science',
-        timeAgo: '3h ago',
-        spot: 'Main Library, entrance',
-        art: 'book'
-      },
-      {
-        id: '4',
-        type: 'borrow',
-        title: 'Scientific calculator',
-        course: 'Engineering • Math 101',
-        category: 'Electronics',
-        condition: 'Needed for 2 days',
-        priceText: '2 days',
-        priceNum: 0,
-        subLabel: 'a small favor, a big help',
-        peer: 'Sofia L.',
-        initials: 'SL',
-        yearDept: '1st year • Engineering',
-        timeAgo: '45m ago',
-        spot: 'Main Library, entrance',
-        art: 'borrow-calc'
-      },
-      {
-        id: '5',
-        type: 'sell',
-        title: 'Technical drawing set',
-        course: 'Architecture • Engineering',
-        category: 'Drawing & tools',
-        condition: 'Like new',
-        priceText: '₱380',
-        priceNum: 380,
-        subLabel: 'one-time purchase',
-        peer: 'Andres M.',
-        initials: 'AM',
-        yearDept: '2nd year • Architecture',
-        timeAgo: '2h ago',
-        spot: 'Engineering Hall',
-        art: 'drafting'
-      },
-      {
-        id: '6',
-        type: 'borrow',
-        title: 'Dissecting kit for BIO 102',
-        course: 'Biology • BIO 102',
-        category: 'Lab essentials',
-        condition: 'Needed for 1 week',
-        priceText: '1 week',
-        priceNum: 0,
-        subLabel: 'a small favor, a big help',
-        peer: 'Nathan P.',
-        initials: 'NP',
-        yearDept: '1st year • Biology',
-        timeAgo: '1h ago',
-        spot: 'Science Building lobby',
-        art: 'borrow-flask'
-      },
-      {
-        id: '7',
-        type: 'lend',
-        title: 'T-Square 24-inch & Set Squares',
-        course: 'Architecture • ARCH 110',
-        category: 'Drawing & tools',
-        condition: 'Available to lend anytime',
-        priceText: 'Up to 3 days',
-        priceNum: 0,
-        subLabel: 'ready to lend to a peer',
-        peer: 'Camille T.',
-        initials: 'CT',
-        yearDept: '3rd year • Architecture',
-        timeAgo: '35m ago',
-        spot: 'Engineering Hall',
-        art: 'drafting'
-      },
-      {
-        id: '8',
-        type: 'lend',
-        title: 'Organic Chemistry Lab Notes & Guide',
-        course: 'Chemistry • CHEM 201',
-        category: 'Books & notes',
-        condition: 'Clean & annotated',
-        priceText: 'Up to 5 days',
-        priceNum: 0,
-        subLabel: 'ready to lend to a peer',
-        peer: 'Liam V.',
-        initials: 'LV',
-        yearDept: '2nd year • Chemistry',
-        timeAgo: '2h ago',
-        spot: 'Main Library, entrance',
-        art: 'book'
-      }
-    ];
-
-    // Scheduled campus meetups shown in the right rail
-    let meetups = [
-      {
-        id: 'm1',
-        when: 'Today • 2:30 PM',
-        title: 'Engineering drawing kit',
-        peer: 'Daniel R.',
-        initials: 'DR',
-        spot: 'Main Library, entrance',
-        confirmed: true
-      },
-      {
-        id: 'm2',
-        when: 'Tomorrow • 10:00 AM',
-        title: 'Introduction to Psychology',
-        peer: 'Alyssa T.',
-        initials: 'AT',
-        spot: 'Student Centre, lobby',
-        confirmed: true
-      }
-    ];
-
-    // Active filter and session state
-    let savedIds = new Set(['1', '4']);
-    let currentType = 'all';
-    let currentCategory = 'All items';
-    let currentSpace = 'browse';
-    let searchQuery = '';
-    let activeMatchItem = null;
-    let currentUser = null;
-
-    // Returns fallback SVG artwork when a listing does not have an uploaded photo
-    function getArtworkSVG(art) {
-      if (art === 'calc') {
-        return `<div class="h-40 bg-[#E6ECE8] flex items-center justify-center"><svg class="w-24 h-28" viewBox="0 0 90 110" fill="none"><rect x="20" y="8" width="50" height="94" rx="8" fill="#1F2B24"/><rect x="27" y="16" width="36" height="20" rx="3" fill="#B8C7BE"/><circle cx="32" cy="48" r="3" fill="#CBD5E1"/><circle cx="45" cy="48" r="3" fill="#CBD5E1"/><circle cx="58" cy="48" r="3" fill="#34D399"/><circle cx="32" cy="61" r="3" fill="#CBD5E1"/><circle cx="45" cy="61" r="3" fill="#CBD5E1"/><circle cx="58" cy="61" r="3" fill="#CBD5E1"/><circle cx="32" cy="74" r="3" fill="#CBD5E1"/><circle cx="45" cy="74" r="3" fill="#CBD5E1"/><circle cx="58" cy="74" r="3" fill="#CBD5E1"/><circle cx="32" cy="87" r="3" fill="#CBD5E1"/><circle cx="45" cy="87" r="3" fill="#CBD5E1"/><circle cx="58" cy="87" r="3" fill="#CBD5E1"/></svg></div>`;
-      }
-      if (art === 'coat') {
-        return `<div class="h-40 bg-[#E7ECE8] flex items-center justify-center"><svg class="w-28 h-28" viewBox="0 0 110 100" fill="none"><path d="M35 18L45 14H65L75 18L88 42L76 48L70 36V86H40V36L34 48L22 42L35 18Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><path d="M55 36C65 36 72 43 72 52C72 62 64 70 55 70C48 70 43 65 43 59C43 55 46 52 50 52" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/></svg></div>`;
-      }
-      if (art === 'book') {
-        return `<div class="h-40 bg-[#E4ECE7] flex items-center justify-center"><svg class="w-28 h-24" viewBox="0 0 120 90" fill="none"><path d="M20 56L54 22L102 44L68 78L20 56Z" fill="#2E6F40"/><path d="M20 56L68 78V85L20 63V56Z" fill="#1D4829"/><path d="M68 78L102 44V51L68 85V78Z" fill="#3B8752"/><path d="M44 48L66 58" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"/></svg></div>`;
-      }
-      if (art === 'drafting') {
-        return `<div class="h-40 bg-[#E6ECE8] flex items-center justify-center"><svg class="w-28 h-24" viewBox="0 0 120 90" fill="none"><path d="M24 72L62 18L96 72H24Z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><path d="M44 72L62 45L80 72H44Z" fill="#E6ECE8"/><rect x="78" y="16" width="8" height="58" rx="3" transform="rotate(14 78 16)" fill="#334155"/></svg></div>`;
-      }
-      if (art === 'borrow-flask') {
-        return `<div class="h-40 bg-[#F2F3EE] flex flex-col items-center justify-center text-center px-4"><div class="w-11 h-11 rounded-2xl bg-[#E5E8DE] text-stone-500 flex items-center justify-center text-lg mb-1.5">🧪</div><span class="text-[10px] text-stone-400">A little help for a classmate?</span></div>`;
-      }
-      return `<div class="h-40 bg-[#F2F3EE] flex flex-col items-center justify-center text-center px-4"><div class="w-11 h-11 rounded-2xl bg-[#E5E8DE] text-stone-500 flex items-center justify-center text-lg mb-1.5">🧮</div><span class="text-[10px] text-stone-400">A little help for a classmate?</span></div>`;
-    }
-
-    // Renders category buttons in both the sidebar and horizontal pill bar
-    function renderCategoryFilters() {
-      const sidebarEl = document.getElementById('sidebar-categories');
-      const pillsEl = document.getElementById('pill-categories');
-
-      if (sidebarEl) {
-        sidebarEl.innerHTML = categories.map(cat => {
-          const active = currentCategory === cat.name;
-          return `
-            <button
-              type="button"
-              onclick="setCategory('${cat.name}')"
-              class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs transition-colors cursor-pointer ${
-                active ? 'bg-sage-100 text-sage-900 font-semibold' : 'text-stone-600 hover:bg-stone-100/80 font-medium'
-              }"
-            >
-              <span class="text-xs opacity-75">${cat.icon}</span>
-              <span class="truncate">${cat.name}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      if (pillsEl) {
-        const pillList = ['All items', ...categories.map(c => c.name)];
-        pillsEl.innerHTML = pillList.map(name => {
-          const active = currentCategory === name;
-          return `
-            <button
-              type="button"
-              onclick="setCategory('${name}')"
-              class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                active
-                  ? 'bg-sage-800 text-white font-semibold'
-                  : 'bg-white hover:bg-stone-100 text-stone-600 border border-stone-200/80 font-medium'
-              }"
-            >
-              ${name}
-            </button>
-          `;
-        }).join('');
-      }
-    }
-
-    function setCategory(name) {
-      currentCategory = name;
-      renderCategoryFilters();
-      renderItems();
-    }
-
-    function setTypeFilter(type) {
-      currentType = type;
-      document.querySelectorAll('.type-tab').forEach(btn => {
-        const active = btn.dataset.type === type;
-        btn.className = active
-          ? 'type-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-stone-900 shadow-2xs cursor-pointer transition-all'
-          : 'type-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer transition-all';
-      });
-      renderItems();
-    }
-
-    function setSpaceNav(space) {
-      currentSpace = space;
-      document.querySelectorAll('.space-btn').forEach(btn => {
-        const active = btn.dataset.space === space;
-        btn.className = active
-          ? 'space-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-sage-100 text-sage-900 font-semibold cursor-pointer transition-colors'
-          : 'space-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:bg-stone-100/80 font-medium cursor-pointer transition-colors';
-      });
-      renderItems();
-    }
-
-    function applySearch(val) {
-      searchQuery = (val || '').trim().toLowerCase();
-      renderItems();
-    }
-
-    function resetView() {
-      currentType = 'all';
-      currentCategory = 'All items';
-      currentSpace = 'browse';
-      searchQuery = '';
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) searchInput.value = '';
-      setTypeFilter('all');
-      setSpaceNav('browse');
-      renderCategoryFilters();
-      renderItems();
-    }
-
-    function scrollToFeed() {
-      document.getElementById('feed-section')?.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function scrollToMeetups() {
-      document.getElementById('meetups-rail')?.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    // Filters, sorts, and renders the main item cards grid
-    function renderItems() {
-      const grid = document.getElementById('items-grid');
-      const countEl = document.getElementById('results-count');
-      const sortVal = document.getElementById('sort-select')?.value || 'recent';
-
-      let list = items.filter(item => {
-        const matchesType = currentType === 'all' || item.type === currentType;
-        const matchesCat = currentCategory === 'All items' || item.category === currentCategory;
-        const matchesSpace =
-          currentSpace === 'browse' ||
-          currentSpace === 'matches' ||
-          (currentSpace === 'saved' && savedIds.has(item.id)) ||
-          (currentSpace === 'listings' && currentUser && item.peer === currentUser.name);
-        const matchesQuery =
-          !searchQuery ||
-          item.title.toLowerCase().includes(searchQuery) ||
-          item.course.toLowerCase().includes(searchQuery) ||
-          item.category.toLowerCase().includes(searchQuery) ||
-          item.peer.toLowerCase().includes(searchQuery);
-        return matchesType && matchesCat && matchesSpace && matchesQuery;
-      });
-
-      if (sortVal === 'price-low') {
-        list = [...list].sort((a, b) => a.priceNum - b.priceNum);
-      } else if (sortVal === 'price-high') {
-        list = [...list].sort((a, b) => b.priceNum - a.priceNum);
-      }
-
-      if (countEl) {
-        countEl.textContent = `${list.length} ${list.length === 1 ? 'essential' : 'essentials'} to discover`;
-      }
-
-      if (!grid) return;
-
-      if (!list.length) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-stone-200/80 p-8 text-center space-y-2">
-            <div class="text-sm font-bold text-stone-800">No matching essentials found</div>
-            <p class="text-xs text-stone-400">Try another search or category, or post what you need on campus.</p>
-            <button type="button" onclick="resetView()" class="mt-2 px-3.5 py-1.5 rounded-xl bg-sage-700 text-white text-xs font-semibold cursor-pointer">Reset filters</button>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = list.map(item => {
-        const saved = savedIds.has(item.id);
-        const badgeText = item.type === 'borrow'
-          ? '• LOOKING TO BORROW'
-          : item.type === 'lend'
-            ? '• OFFERING TO LEND'
-            : '• FOR SALE';
-        const badgeClass = item.type === 'borrow'
-          ? 'bg-amber-50 text-amber-800 border-amber-200/80'
-          : item.type === 'lend'
-            ? 'bg-sky-50 text-sky-800 border-sky-200/80'
-            : 'bg-sage-50 text-sage-800 border-sage-200/80';
-
-        const mediaHtml = item.imageData
-          ? `<div class="h-44 bg-stone-100 overflow-hidden"><img src="${item.imageData}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" /></div>`
-          : getArtworkSVG(item.art);
-
-        const priceHtml = item.type === 'sell'
-          ? `<div class="text-lg font-extrabold text-stone-900 tracking-tight">${item.priceText} <span class="text-[11px] font-normal text-stone-400">${item.subLabel}</span></div>`
-          : `<div class="text-sm font-bold text-stone-800 flex items-center gap-1.5"><span>◷</span><span>${item.priceText}</span><span class="text-[11px] font-normal text-stone-400">${item.subLabel}</span></div>`;
-
-        return `
-          <article onclick="openMatchModal('${item.id}')" class="group card-lift bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col justify-between cursor-pointer">
-            <div>
-              <div class="relative overflow-hidden">
-                ${mediaHtml}
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-xs ${badgeClass}">
-                  ${badgeText}
-                </span>
-                <button
-                  type="button"
-                  onclick="event.stopPropagation(); toggleSave('${item.id}');"
-                  class="w-7 h-7 rounded-full bg-white/95 hover:bg-white border border-stone-200/80 shadow-2xs text-stone-500 hover:text-rose-500 flex items-center justify-center text-xs absolute top-2.5 right-2.5 cursor-pointer transition-colors"
-                  title="Save item"
-                >
-                  ${saved ? '♥' : '♡'}
-                </button>
-              </div>
-
-              <div class="p-4 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-[10px] font-medium text-stone-400">
-                  <span class="truncate">${item.course}</span>
-                  <span class="shrink-0 text-stone-400">📍 ${item.spot.split(',')[0]}</span>
-                </div>
-                <h3 class="text-sm font-bold text-stone-900 group-hover:text-sage-800 transition-colors leading-snug line-clamp-1">${item.title}</h3>
-                <p class="text-[11px] text-stone-500">${item.condition}</p>
-                <div class="pt-1">${priceHtml}</div>
-              </div>
-            </div>
-
-            <div class="px-4 py-2.5 bg-stone-50/50 border-t border-stone-100 flex items-center justify-between gap-2 text-[11px]">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-800 text-[10px] font-bold flex items-center justify-center shrink-0">${item.initials}</span>
-                <div class="min-w-0">
-                  <div class="font-semibold text-stone-800 truncate">${item.peer} <span class="text-sage-700">✓</span></div>
-                  <div class="text-[10px] text-stone-400 truncate">${item.yearDept}</div>
-                </div>
-              </div>
-              <span class="text-[10px] text-stone-400 shrink-0">${item.timeAgo}</span>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // Renders scheduled campus meetups in the right sidebar
-    function renderMeetups() {
-      const el = document.getElementById('meetups-list');
-      const countEl = document.getElementById('nav-matches-count');
-      if (countEl) countEl.textContent = String(meetups.length);
-      if (!el) return;
-
-      if (!meetups.length) {
-        el.innerHTML = `<div class="p-3 rounded-xl bg-stone-50 border border-stone-100 text-[11px] text-stone-400 text-center">No upcoming meetups scheduled yet.</div>`;
-        return;
-      }
-
-      el.innerHTML = meetups.map(m => `
-        <div class="p-3 rounded-xl bg-[#FAFBF9] border border-stone-200/70 space-y-1.5">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="font-semibold text-sage-700">• ${m.when}</span>
-            <button type="button" onclick="completeMeetup('${m.id}')" class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 font-semibold hover:bg-sage-200/70 cursor-pointer">
-              ✓ Confirmed
-            </button>
-          </div>
-          <div class="text-xs font-bold text-stone-900">${m.title}</div>
-          <div class="flex items-center gap-1.5 text-[11px] text-stone-500">
-            <span class="w-4 h-4 rounded-full bg-stone-100 text-stone-700 text-[9px] font-bold inline-flex items-center justify-center">${m.initials}</span>
-            <span>with ${m.peer}</span>
-          </div>
-          <div class="text-[10px] text-stone-400">📍 ${m.spot}</div>
-        </div>
-      `).join('');
-    }
-
-    function toggleSave(id) {
-      if (savedIds.has(id)) {
-        savedIds.delete(id);
-        showToast('Removed from saved items.');
-      } else {
-        savedIds.add(id);
-        showToast('Saved item.');
-      }
-      renderItems();
-    }
-
-    function openPostModal(type = 'borrow') {
-      setFormType(type);
-      clearFormImage();
-      document.getElementById('post-modal')?.classList.remove('hidden');
-    }
-
-    function closePostModal() {
-      document.getElementById('post-modal')?.classList.add('hidden');
-    }
-
-    function setFormType(type) {
-      const normalized = type === 'sell' ? 'sell' : 'borrow';
-      document.getElementById('form-type-val').value = normalized;
-      const borrowBtn = document.getElementById('form-type-borrow');
-      const sellBtn = document.getElementById('form-type-sell');
-      const priceLabel = document.getElementById('form-price-label');
-      const priceInput = document.getElementById('form-price');
-
-      if (normalized === 'sell') {
-        sellBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-sage-800 shadow-2xs cursor-pointer';
-        borrowBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-stone-600 cursor-pointer';
-        priceLabel.textContent = 'Price (₱)';
-        priceInput.placeholder = 'e.g., ₱350';
-      } else {
-        borrowBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-sage-800 shadow-2xs cursor-pointer';
-        sellBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-stone-600 cursor-pointer';
-        priceLabel.textContent = 'Duration / Note';
-        priceInput.placeholder = 'e.g., 2 days';
-      }
-    }
-
-    // Reads selected image file into a Data URL for instant preview and listing display
-    function handleFormImageChange(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const filenameEl = document.getElementById('form-image-filename');
-      if (filenameEl) filenameEl.textContent = file.name;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('form-image-data').value = reader.result;
-        const previewEl = document.getElementById('form-image-preview');
-        previewEl.innerHTML = `<img src="${reader.result}" alt="Preview" class="w-full h-full object-cover" />`;
-        previewEl.classList.remove('hidden');
-        previewEl.classList.add('flex');
-        document.getElementById('form-image-clear').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearFormImage() {
-      const input = document.getElementById('form-image');
-      if (input) input.value = '';
-      const filenameEl = document.getElementById('form-image-filename');
-      if (filenameEl) filenameEl.textContent = 'No file chosen';
-      document.getElementById('form-image-data').value = '';
-      const previewEl = document.getElementById('form-image-preview');
-      previewEl.innerHTML = '';
-      previewEl.classList.add('hidden');
-      previewEl.classList.remove('flex');
-      document.getElementById('form-image-clear').classList.add('hidden');
-    }
-
-    function submitPost(e) {
-      e.preventDefault();
-      const type = document.getElementById('form-type-val').value;
-      const title = document.getElementById('form-title').value.trim();
-      const course = document.getElementById('form-course').value.trim();
-      const category = document.getElementById('form-category').value;
-      const condition = document.getElementById('form-condition').value.trim();
-      const priceText = document.getElementById('form-price').value.trim();
-      const spot = document.getElementById('form-spot').value.trim() || 'Main Library, entrance';
-      const imageData = document.getElementById('form-image-data').value || '';
-      const numeric = parseInt(priceText.replace(/[^\d]/g, ''), 10) || 0;
-
-      const actor = currentUser || {
-        name: 'You (Student)',
-        initials: 'YO',
-        yearDept: 'Campus Member'
-      };
-
-      items.unshift({
-        id: String(Date.now()),
-        type,
-        title,
-        course,
-        category,
-        condition,
-        priceText,
-        priceNum: type === 'sell' ? numeric : 0,
-        subLabel: type === 'sell' ? 'one-time purchase' : 'a small favor, a big help',
-        peer: actor.name,
-        initials: actor.initials,
-        yearDept: actor.yearDept,
-        timeAgo: 'Just now',
-        spot,
-        art: type === 'sell' ? 'book' : 'borrow-calc',
-        imageData
-      });
-
-      document.getElementById('post-form').reset();
-      clearFormImage();
-      closePostModal();
-      renderItems();
-      showToast(`Posted "${title}" to the campus feed.`);
-    }
-
-    function openLendToStudentsModal() {
-      const listEl = document.getElementById('lend-requests-list');
-      const requests = items.filter(i => i.type === 'borrow');
-      listEl.innerHTML = requests.length
-        ? requests.map(req => `
-            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-stone-900 truncate">${req.title}</div>
-                <div class="text-[11px] text-stone-500">${req.peer} • ${req.course} • ${req.priceText}</div>
-              </div>
-              <button
-                type="button"
-                onclick="closeLendModal(); openMatchModal('${req.id}');"
-                class="px-3 py-1.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold shrink-0 cursor-pointer"
-              >
-                Lend Item
-              </button>
-            </div>
-          `).join('')
-        : `<div class="p-4 rounded-xl bg-stone-50 text-xs text-stone-500 text-center">No active borrow requests right now.</div>`;
-      document.getElementById('lend-modal')?.classList.remove('hidden');
-    }
-
-    function closeLendModal() {
-      document.getElementById('lend-modal')?.classList.add('hidden');
-    }
-
-    function openBorrowFromPeersModal() {
-      const listEl = document.getElementById('lenders-dashboard-list');
-      const lenders = items.filter(i => i.type === 'lend' || i.type === 'sell');
-      listEl.innerHTML = lenders.map(item => `
-        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-col justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-bold text-sage-700 uppercase">${item.type === 'lend' ? 'Offering to Lend' : 'Available on Campus'}</div>
-            <div class="text-xs font-bold text-stone-900 mt-0.5">${item.title}</div>
-            <div class="text-[11px] text-stone-500 mt-0.5">${item.peer} • ${item.yearDept}</div>
-            <div class="text-[11px] text-stone-400 mt-1">📍 ${item.spot} • ${item.priceText}</div>
-          </div>
-          <button
-            type="button"
-            onclick="closeBorrowModal(); openMatchModal('${item.id}');"
-            class="w-full py-1.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-semibold cursor-pointer"
-          >
-            Request & Schedule Meetup
-          </button>
-        </div>
-      `).join('');
-      document.getElementById('borrow-modal')?.classList.remove('hidden');
-    }
-
-    function closeBorrowModal() {
-      document.getElementById('borrow-modal')?.classList.add('hidden');
-    }
-
-    function submitQuickBorrowRequest(e) {
-      e.preventDefault();
-      const title = document.getElementById('quick-borrow-title').value.trim();
-      const course = document.getElementById('quick-borrow-course').value.trim();
-      const duration = document.getElementById('quick-borrow-duration').value.trim();
-      const spot = document.getElementById('quick-borrow-spot').value.trim() || 'Main Library, entrance';
-      const actor = currentUser || { name: 'You (Student)', initials: 'YO', yearDept: 'Campus Member' };
-
-      items.unshift({
-        id: String(Date.now()),
-        type: 'borrow',
-        title,
-        course,
-        category: 'Others',
-        condition: `Needed for ${duration}`,
-        priceText: duration,
-        priceNum: 0,
-        subLabel: 'a small favor, a big help',
-        peer: actor.name,
-        initials: actor.initials,
-        yearDept: actor.yearDept,
-        timeAgo: 'Just now',
-        spot,
-        art: 'borrow-calc'
-      });
-
-      e.target.reset();
-      closeBorrowModal();
-      renderItems();
-      showToast(`Posted borrow request for "${title}".`);
-    }
-
-    function openMatchModal(id) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-      activeMatchItem = item;
-
-      const isBorrow = item.type === 'borrow';
-      const isLend = item.type === 'lend';
-      const badge = document.getElementById('match-badge');
-      badge.textContent = isBorrow ? '• LOOKING TO BORROW' : isLend ? '• OFFERING TO LEND' : '• FOR SALE';
-
-      document.getElementById('match-title').textContent = item.title;
-      document.getElementById('match-meta').textContent = `${item.course} • ${item.peer} (${item.yearDept})`;
-      document.getElementById('match-price').textContent = `${item.priceText} — ${item.subLabel}`;
-      document.getElementById('match-spot').value = item.spot;
-      document.getElementById('match-submit-btn').textContent = isBorrow
-        ? 'Offer to Lend & Schedule Meetup'
-        : isLend
-          ? 'Request to Borrow & Schedule Meetup'
-          : 'Request & Schedule Meetup';
-      document.getElementById('match-modal')?.classList.remove('hidden');
-    }
-
-    function closeMatchModal() {
-      document.getElementById('match-modal')?.classList.add('hidden');
-      activeMatchItem = null;
-    }
-
-    function scheduleMeetup(e) {
-      e.preventDefault();
-      if (!activeMatchItem) return;
-      const spot = document.getElementById('match-spot').value;
-      const slot = document.getElementById('match-slot').value;
-
-      meetups.unshift({
-        id: String(Date.now()),
-        when: slot,
-        title: activeMatchItem.title,
-        peer: activeMatchItem.peer,
-        initials: activeMatchItem.initials,
-        spot,
-        confirmed: true
-      });
-
-      renderMeetups();
-      closeMatchModal();
-      showToast(`Meetup confirmed at ${spot}.`);
-    }
-
-    function completeMeetup(id) {
-      meetups = meetups.filter(m => m.id !== id);
-      renderMeetups();
-      showToast('Meetup marked complete.');
-    }
-
-    function openAuthModal() {
-      document.getElementById('auth-modal')?.classList.remove('hidden');
-    }
-
-    function closeAuthModal() {
-      document.getElementById('auth-modal')?.classList.add('hidden');
-    }
-
-    function syncAuthUI() {
-      const label = document.getElementById('header-auth-label');
-      const icon = document.getElementById('header-auth-icon');
-      const bar = document.getElementById('signed-in-bar');
-      const info = document.getElementById('signed-in-text');
-
-      if (currentUser) {
-        if (label) label.textContent = currentUser.name;
-        if (icon) icon.textContent = currentUser.initials;
-        if (bar) bar.classList.remove('hidden');
-        if (info) info.textContent = `Signed in (${currentUser.sub})`;
-      } else {
-        if (label) label.textContent = 'Sign in';
-        if (icon) icon.textContent = '→';
-        if (bar) bar.classList.add('hidden');
-      }
-      renderItems();
-    }
-
-    function signInGmail() {
-      currentUser = {
-        name: 'Carlo Mendoza',
-        initials: 'CM',
-        sub: 'Gmail • 4th year • BSCE',
-        yearDept: '4th year • BSCE'
-      };
-      syncAuthUI();
-      closeAuthModal();
-      showToast('Signed in with Gmail.');
-    }
-
-    function togglePasswordVisibility() {
-      const pwdInput = document.getElementById('auth-password');
-      const toggleBtn = document.getElementById('toggle-password-btn');
-      if (!pwdInput || !toggleBtn) return;
-      const isHidden = pwdInput.type === 'password';
-      pwdInput.type = isHidden ? 'text' : 'password';
-      toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
-    }
-
-    function signInCredential(e) {
-      e.preventDefault();
-      const val = document.getElementById('auth-credential').value.trim();
-      const pwdInput = document.getElementById('auth-password');
-      const nameFromEmail = val.includes('@')
-        ? val.split('@')[0].split(/[._]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-        : 'Maya Santos';
-      const initials = nameFromEmail.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MS';
-
-      currentUser = {
-        name: nameFromEmail,
-        initials,
-        sub: val.includes('@') ? val : `ID ${val}`,
-        yearDept: '1st year • Engineering'
-      };
-      if (pwdInput) {
-        pwdInput.value = '';
-        pwdInput.type = 'password';
-      }
-      const toggleBtn = document.getElementById('toggle-password-btn');
-      if (toggleBtn) toggleBtn.textContent = 'Show';
-      syncAuthUI();
-      closeAuthModal();
-      showToast(`Signed in as ${currentUser.name}.`);
-    }
-
-    function signOutUser() {
-      currentUser = null;
-      syncAuthUI();
-      closeAuthModal();
-      showToast('Signed out.');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
-    }
-
-    // Initialize search, keyboard shortcut, and initial UI render
-    window.addEventListener('DOMContentLoaded', () => {
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) {
-        searchInput.addEventListener('input', e => applySearch(e.target.value));
-        searchInput.addEventListener('search', e => applySearch(e.target.value));
-      }
-
-      document.addEventListener('keydown', e => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && searchInput) {
-          e.preventDefault();
-          searchInput.focus();
-        }
-      });
-
-      renderCategoryFilters();
-      syncAuthUI();
-      renderItems();
-      renderMeetups();
-    });
-  </script>
+  <script src="src/js/app.js"></script>
 </body>
 </html>

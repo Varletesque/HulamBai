@@ -1,0 +1,99 @@
+/* HulamBai Custom Styles & Scrollbar Rules */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #FAF8F3;
+  color: #18211C;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+/* Subtle custom scrollbars across viewport */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F2EFE7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CFC8B8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B6AE9C;
+}
+
+/* Dedicated scroll region for feed & workspaces */
+.feed-scroll-area {
+  max-height: 72vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #B6AE9C #F2EFE7;
+}
+
+.feed-scroll-area::-webkit-scrollbar {
+  width: 9px;
+}
+
+.feed-scroll-area::-webkit-scrollbar-track {
+  background: #F2EFE7;
+  border-radius: 9999px;
+}
+
+.feed-scroll-area::-webkit-scrollbar-thumb {
+  background: #B6AE9C;
+  border-radius: 9999px;
+  border: 2px solid #F2EFE7;
+}
+
+.feed-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: #265339;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-anim {
+  animation: modalFadeIn 160ms ease-out forwards;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.icon-tint-sage {
+  filter: invert(26%) sepia(24%) saturate(1196%) hue-rotate(96deg) brightness(94%) contrast(50%);
+}
+
+/* Matches muted dark ink for inactive nav items */
+.icon-tint-muted {
+  filter: invert(34%) sepia(10%) saturate(473%) hue-rotate(102deg) brightness(95%) contrast(88%);
+}
+
+.toast-anim {
+  animation: toastSlideIn 180ms ease-out forwards;
+}

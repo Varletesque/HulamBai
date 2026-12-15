@@ -1,4 +1,64 @@
-[
-  { "id": 1, "name": "Ashlee Fundal", "role": "Admin" },
-  { "id": 2, "name": "Jhulliene Diwatin", "role": "Developer" }
-]
+{
+  "users": [
+    {
+      "id": "usr-2026-001",
+      "name": "Ashlee Venisse R. Fundal",
+      "studentId": "149733",
+      "email": "ashlee.fundal@gmail.com",
+      "campusEmail": "ashlee.fundal@campus.edu.ph",
+      "password": "campuspass123",
+      "program": "BS Computer Science",
+      "yearLevel": "2nd Year",
+      "verified": true,
+      "preferredMeetupSpot": "Main Library, entrance"
+    },
+    {
+      "id": "usr-2026-002",
+      "name": "Jhulliene Mach D. Diwatin",
+      "studentId": "149734",
+      "email": "jhulliene.diwatin@gmail.com",
+      "campusEmail": "jhulliene.diwatin@campus.edu.ph",
+      "password": "campuspass123",
+      "program": "BS Computer Science",
+      "yearLevel": "2nd Year",
+      "verified": true,
+      "preferredMeetupSpot": "Main Library, entrance"
+    },
+    {
+      "id": "usr-2026-003",
+      "name": "Chloe Reyes",
+      "studentId": "2025-03219",
+      "email": "chloe.reyes@gmail.com",
+      "campusEmail": "chloe.reyes@campus.edu.ph",
+      "password": "campuspass123",
+      "program": "BS Chemistry",
+      "yearLevel": "3rd Year",
+      "verified": true,
+      "preferredMeetupSpot": "Science Building Lobby"
+    },
+    {
+      "id": "usr-2026-004",
+      "name": "Noah Mendoza",
+      "studentId": "2024-07105",
+      "email": "noah.mendoza@gmail.com",
+      "campusEmail": "noah.mendoza@campus.edu.ph",
+      "password": "campuspass123",
+      "program": "BS Architecture",
+      "yearLevel": "4th Year",
+      "verified": true,
+      "preferredMeetupSpot": "Student Center Lobby"
+    },
+    {
+      "id": "usr-2026-005",
+      "name": "Sofia Bautista",
+      "studentId": "2026-02941",
+      "email": "sofia.bautista@gmail.com",
+      "campusEmail": "sofia.bautista@campus.edu.ph",
+      "password": "campuspass123",
+      "program": "BS Computer Science",
+      "yearLevel": "2nd Year",
+      "verified": true,
+      "preferredMeetupSpot": "Main Library, entrance"
+    }
+  ]
+}
