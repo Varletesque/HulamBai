@@ -279,3 +279,19 @@ function syncAuthUI() {
     $("signedInUserLabel").textContent = loggedIn ? `${state.user.name} (${state.user.credential})` : "";
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderCategoryPills();
+  renderListings();
+  syncAuthUI();
+  togglePostPriceField();
+
+  $("searchInput")?.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value.trim().toLowerCase();
+    renderListings();
+  });
+  $("postType")?.addEventListener("change", togglePostPriceField);
+  $("postPhotoInput")?.addEventListener("change", handlePhotoUpload);
+  $("postForm")?.addEventListener("submit", handlePostSubmit);
+  $("authForm")?.addEventListener("submit", signInCredential);
+});
