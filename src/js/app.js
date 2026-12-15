@@ -14,32 +14,32 @@ const CATEGORIES = [
 const FALLBACK_MOCK_USERS = [
   {
     id: 'usr-2026-001',
-    name: 'Maya Campus',
-    studentId: '2026-04192',
-    email: 'maya.campus@gmail.com',
-    campusEmail: 'maya.campus@campus.edu.ph',
+    name: 'Ashlee Venisse R. Fundal',
+    studentId: '149733',
+    email: 'ashlee.fundal@gmail.com',
+    campusEmail: 'ashlee.fundal@campus.edu.ph',
     password: 'campuspass123',
     program: 'BS Computer Science',
-    yearLevel: '3rd Year',
+    yearLevel: '2nd Year',
     verified: true,
     preferredMeetupSpot: 'Main Library, entrance'
   },
   {
     id: 'usr-2026-002',
-    name: 'Liam Santos',
-    studentId: '2025-01834',
-    email: 'liam.santos@gmail.com',
-    campusEmail: 'liam.santos@campus.edu.ph',
+    name: 'Jhulliene Mach D. Diwatin',
+    studentId: '149734',
+    email: 'jhulliene.diwatin@gmail.com',
+    campusEmail: 'jhulliene.diwatin@campus.edu.ph',
     password: 'campuspass123',
-    program: 'BS Civil Engineering',
-    yearLevel: '4th Year',
+    program: 'BS Computer Science',
+    yearLevel: '2nd Year',
     verified: true,
     preferredMeetupSpot: 'Main Library, entrance'
   },
   {
     id: 'usr-2026-003',
     name: 'Chloe Reyes',
-    studentId: '2025-03219',
+    studentId: '156789',
     email: 'chloe.reyes@gmail.com',
     campusEmail: 'chloe.reyes@campus.edu.ph',
     password: 'campuspass123',
@@ -63,7 +63,7 @@ const FALLBACK_MOCK_USERS = [
   {
     id: 'usr-2026-005',
     name: 'Sofia Bautista',
-    studentId: '2026-02941',
+    studentId: '189405',
     email: 'sofia.bautista@gmail.com',
     campusEmail: 'sofia.bautista@campus.edu.ph',
     password: 'campuspass123',
@@ -84,6 +84,7 @@ const state = {
   mockUsers: [...FALLBACK_MOCK_USERS],
   savedItemIds: [],
   matchedItemIds: [1, 3],
+  dismissedItemIds: [],
   items: [
     {
       id: 1,
@@ -192,6 +193,7 @@ const state = {
 };
 
 let toastTimer = null;
+let lastUndoAction = null;
 
 async function loadMockUsers() {
   try {
@@ -202,7 +204,7 @@ async function loadMockUsers() {
       state.mockUsers = data.users;
     }
   } catch (_) {
-    // Keep FALLBACK_MOCK_USERS when running without an HTTP server
+    // Keep FALLBACK_MOCK_USERS when running without an HTTP server or with a different filename
   }
 }
 
@@ -216,6 +218,18 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+const CATEGORY_DEFAULT_IMAGES = {
+  'Books & notes': 'src/assets/images/books-notes.png',
+  'Electronics': 'src/assets/images/electronics.png',
+  'Lab essentials': 'src/assets/images/lab-essentials.png',
+  'Drawing & tools': 'src/assets/images/drawing-tools.png',
+  'Others': 'src/assets/images/others.png'
+};
+
+function getDefaultImageForCategory(category) {
+  return CATEGORY_DEFAULT_IMAGES[category] || CATEGORY_DEFAULT_IMAGES['Others'];
 }
 
 function getItemVisualHtml(item, boxClass = 'w-16 h-16 rounded-2xl') {
@@ -235,18 +249,6 @@ function getItemVisualHtml(item, boxClass = 'w-16 h-16 rounded-2xl') {
   `;
 }
 
-const CATEGORY_DEFAULT_IMAGES = {
-  'Books & notes': 'src/assets/images/books-notes.png',
-  'Electronics': 'src/assets/images/electronics.png',
-  'Lab essentials': 'src/assets/images/lab-essentials.png',
-  'Drawing & tools': 'src/assets/images/drawing-tools.png',
-  'Others': 'src/assets/images/others.png'
-};
-
-function getDefaultImageForCategory(category) {
-  return CATEGORY_DEFAULT_IMAGES[category] || CATEGORY_DEFAULT_IMAGES['Others'];
-}
-
 function getMatchPreviewHtml(match) {
   return getItemVisualHtml(match, 'w-24 h-24 sm:w-28 sm:h-28 rounded-2xl');
 }
@@ -254,28 +256,47 @@ function getMatchPreviewHtml(match) {
 // =========================================================================
 // Toast Notification & Navigation Controls
 // =========================================================================
-function showToast(msg) {
+function showToast(msg, undoAction = null) {
   const bar = document.getElementById('statusToastBar');
   const text = document.getElementById('statusToastText');
+  const undoBtn = document.getElementById('undoToastBtn');
   if (!bar || !text) return;
 
   text.textContent = msg;
+  lastUndoAction = typeof undoAction === 'function' ? undoAction : null;
+
+  if (undoBtn) {
+    undoBtn.classList.toggle('hidden', !lastUndoAction);
+  }
+
   bar.classList.remove('hidden');
 
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     hideToast();
-  }, 4200);
+  }, 4500);
 }
 
 function hideToast() {
   const bar = document.getElementById('statusToastBar');
+  const undoBtn = document.getElementById('undoToastBtn');
   if (bar) bar.classList.add('hidden');
+  if (undoBtn) undoBtn.classList.add('hidden');
+  lastUndoAction = null;
   if (toastTimer) {
     clearTimeout(toastTimer);
     toastTimer = null;
   }
 }
+
+document.getElementById('undoToastBtn')?.addEventListener('click', () => {
+  if (typeof lastUndoAction === 'function') {
+    const restoreFn = lastUndoAction;
+    lastUndoAction = null;
+    hideToast();
+    restoreFn();
+  }
+});
 
 function syncSearchQuery(value) {
   state.searchQuery = value;
@@ -284,11 +305,11 @@ function syncSearchQuery(value) {
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const mobileClearSearchBtn = document.getElementById('mobileClearSearchBtn');
 
-  if (desktopSearch.value !== value) desktopSearch.value = value;
-  if (mobileSearch.value !== value) mobileSearch.value = value;
+  if (desktopSearch && desktopSearch.value !== value) desktopSearch.value = value;
+  if (mobileSearch && mobileSearch.value !== value) mobileSearch.value = value;
   const hasQuery = Boolean(value.trim());
-  clearSearchBtn.classList.toggle('hidden', !hasQuery);
-  mobileClearSearchBtn.classList.toggle('hidden', !hasQuery);
+  clearSearchBtn?.classList.toggle('hidden', !hasQuery);
+  mobileClearSearchBtn?.classList.toggle('hidden', !hasQuery);
 }
 
 function setSpaceNav(space, options = {}) {
@@ -352,40 +373,40 @@ function syncSpaceModeUI() {
   const subtitleEl = document.getElementById('viewSubtitle');
 
   if (state.currentSpace === 'browse') {
-    hero.classList.remove('hidden');
-    filterBar.classList.remove('hidden');
-    chipsRow.classList.remove('hidden');
-    countCampusRow.classList.remove('hidden');
-    titleEl.textContent = 'Explore items';
-    subtitleEl.textContent = 'Fresh listings shared across campus today.';
+    hero?.classList.remove('hidden');
+    filterBar?.classList.remove('hidden');
+    chipsRow?.classList.remove('hidden');
+    countCampusRow?.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'Explore items';
+    if (subtitleEl) subtitleEl.textContent = 'Fresh listings shared across campus today.';
   } else if (state.currentSpace === 'listings') {
-    hero.classList.add('hidden');
-    filterBar.classList.remove('hidden');
-    chipsRow.classList.remove('hidden');
-    countCampusRow.classList.remove('hidden');
-    titleEl.textContent = 'My listings';
-    subtitleEl.textContent = 'Your unused essentials, someone else’s fresh start.';
+    hero?.classList.add('hidden');
+    filterBar?.classList.remove('hidden');
+    chipsRow?.classList.remove('hidden');
+    countCampusRow?.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'My listings';
+    if (subtitleEl) subtitleEl.textContent = 'Your unused essentials, someone else’s fresh start.';
   } else if (state.currentSpace === 'matches') {
-    hero.classList.add('hidden');
-    filterBar.classList.add('hidden');
-    chipsRow.classList.add('hidden');
-    countCampusRow.classList.add('hidden');
-    titleEl.textContent = 'My matches';
-    subtitleEl.textContent = 'You’ve found your people. Take the next step.';
+    hero?.classList.add('hidden');
+    filterBar?.classList.add('hidden');
+    chipsRow?.classList.add('hidden');
+    countCampusRow?.classList.add('hidden');
+    if (titleEl) titleEl.textContent = 'My matches';
+    if (subtitleEl) subtitleEl.textContent = 'You’ve found your people. Take the next step.';
   } else if (state.currentSpace === 'meetups') {
-    hero.classList.add('hidden');
-    filterBar.classList.add('hidden');
-    chipsRow.classList.add('hidden');
-    countCampusRow.classList.add('hidden');
-    titleEl.textContent = 'Meetups';
-    subtitleEl.textContent = 'A clear plan. A friendly handoff.';
+    hero?.classList.add('hidden');
+    filterBar?.classList.add('hidden');
+    chipsRow?.classList.add('hidden');
+    countCampusRow?.classList.add('hidden');
+    if (titleEl) titleEl.textContent = 'Meetups';
+    if (subtitleEl) subtitleEl.textContent = 'A clear plan. A friendly handoff.';
   } else if (state.currentSpace === 'saved') {
-    hero.classList.add('hidden');
-    filterBar.classList.remove('hidden');
-    chipsRow.classList.remove('hidden');
-    countCampusRow.classList.remove('hidden');
-    titleEl.textContent = 'Saved items';
-    subtitleEl.textContent = 'The things you’re keeping an eye on.';
+    hero?.classList.add('hidden');
+    filterBar?.classList.remove('hidden');
+    chipsRow?.classList.remove('hidden');
+    countCampusRow?.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'Saved items';
+    if (subtitleEl) subtitleEl.textContent = 'The things you’re keeping an eye on.';
   }
 }
 
@@ -404,6 +425,8 @@ function syncScrollTopButton() {
 // =========================================================================
 function renderCategoryFilters() {
   const row = document.getElementById('categoryChipsRow');
+  if (!row) return;
+
   row.innerHTML = CATEGORIES.map(cat => {
     const active = state.categoryFilter === cat;
     return `
@@ -447,6 +470,7 @@ function getFilteredAndSortedItems(sourceList) {
   const q = state.searchQuery.trim().toLowerCase();
 
   const filtered = sourceList.filter(item => {
+    if (state.dismissedItemIds.includes(item.id)) return false;
     if (state.typeFilter !== 'All') {
       const itemTabType = item.listingSubType === 'Lend' ? 'Lend' : item.type;
       if (itemTabType !== state.typeFilter) return false;
@@ -598,7 +622,7 @@ function renderMeetupsView(container) {
         <div class="rounded-3xl bg-paperCard border border-line p-5 sm:p-6 flex items-start justify-between gap-4 shadow-xs">
           <div class="flex items-start gap-4 min-w-0">
             <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sageSoft border border-line overflow-hidden flex items-center justify-center shrink-0 text-xl">
-              <img src="src/assets/icons/location-icon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0 icon-tint-sage" />
+              <img src="src/assets/icons/location-icon.png" alt="" class="w-6 h-6 object-contain shrink-0 icon-tint-sage" />
             </div>
             <div class="min-w-0 space-y-1">
               <h3 class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
@@ -609,9 +633,7 @@ function renderMeetupsView(container) {
               </p>
               <div class="pt-1.5 space-y-1 text-xs sm:text-sm text-inkMuted">
                 <div class="flex items-center gap-2">
-                  <span>
-                    <img src="src/assets/icons/location-icon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0 icon-tint-sage" />
-                  </span>
+                  <img src="src/assets/icons/location-icon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0 icon-tint-sage" />
                   <span>${escapeHtml(meetup.location)}</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -685,9 +707,7 @@ function renderItemCard(item) {
         <div class="min-w-0">
           <div class="font-semibold text-ink truncate">${escapeHtml(item.owner)}</div>
           <div class="truncate flex items-center gap-1 mt-0.5">
-            <span>
-              <img src="src/assets/icons/location-icon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0 icon-tint-sage" />
-            </span>
+            <img src="src/assets/icons/location-icon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0 icon-tint-sage" />
             <span class="truncate">${escapeHtml(item.campusSpot)}</span>
           </div>
         </div>
@@ -706,6 +726,7 @@ function renderItemCard(item) {
 function renderItems() {
   const container = document.getElementById('feedContainer');
   const countLabel = document.getElementById('resultsCountLabel');
+  if (!container) return;
 
   if (state.currentSpace === 'matches') {
     renderMatchesView(container);
@@ -719,7 +740,9 @@ function renderItems() {
 
   if (state.currentSpace === 'listings') {
     const filteredUserListings = getFilteredAndSortedItems(state.userListings);
-    countLabel.textContent = `${filteredUserListings.length} ${filteredUserListings.length === 1 ? 'essential' : 'essentials'} to discover`;
+    if (countLabel) {
+      countLabel.textContent = `${filteredUserListings.length} ${filteredUserListings.length === 1 ? 'essential' : 'essentials'} to discover`;
+    }
 
     if (filteredUserListings.length === 0) {
       container.innerHTML = renderListingsEmptyState();
@@ -739,7 +762,9 @@ function renderItems() {
   if (state.currentSpace === 'saved') {
     const savedList = state.items.filter(item => state.savedItemIds.includes(item.id));
     const filteredSaved = getFilteredAndSortedItems(savedList);
-    countLabel.textContent = `${filteredSaved.length} ${filteredSaved.length === 1 ? 'essential' : 'essentials'} to discover`;
+    if (countLabel) {
+      countLabel.textContent = `${filteredSaved.length} ${filteredSaved.length === 1 ? 'essential' : 'essentials'} to discover`;
+    }
 
     if (filteredSaved.length === 0) {
       container.innerHTML = renderSavedEmptyState();
@@ -759,7 +784,9 @@ function renderItems() {
   }
 
   const filteredBrowse = getFilteredAndSortedItems(state.items);
-  countLabel.textContent = `${filteredBrowse.length} ${filteredBrowse.length === 1 ? 'essential' : 'essentials'} to discover`;
+  if (countLabel) {
+    countLabel.textContent = `${filteredBrowse.length} ${filteredBrowse.length === 1 ? 'essential' : 'essentials'} to discover`;
+  }
 
   if (filteredBrowse.length === 0) {
     container.innerHTML = `
@@ -789,6 +816,45 @@ function renderItems() {
   attachItemCardListeners(container);
 }
 
+function dismissItemAndMatch(item) {
+  if (!item) return;
+
+  const wasDismissed = state.dismissedItemIds.includes(item.id);
+  const wasMatched = state.matchedItemIds.includes(item.id);
+  const hadMatchEntry = state.matches.some(m => m.itemId === item.id);
+
+  if (!wasDismissed) state.dismissedItemIds.push(item.id);
+  if (!wasMatched) state.matchedItemIds.push(item.id);
+  if (!hadMatchEntry) {
+    state.matches.unshift({
+      itemId: item.id,
+      title: item.title,
+      peerName: item.owner,
+      imageUrl: item.imageUrl || null,
+      art: item.art,
+      defaultSpot: item.campusSpot,
+      defaultTime: 'Today · 3:30 PM'
+    });
+  }
+
+  renderAll();
+
+  showToast(
+    `"${item.title}" removed from active view and added to Campus Matches.`,
+    () => {
+      state.dismissedItemIds = state.dismissedItemIds.filter(id => id !== item.id);
+      if (!wasMatched) {
+        state.matchedItemIds = state.matchedItemIds.filter(id => id !== item.id);
+      }
+      if (!hadMatchEntry) {
+        state.matches = state.matches.filter(m => m.itemId !== item.id);
+      }
+      renderAll();
+      showToast(`Restored "${item.title}".`);
+    }
+  );
+}
+
 function attachItemCardListeners(container) {
   container.querySelectorAll('.save-item-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -803,7 +869,7 @@ function attachItemCardListeners(container) {
       e.stopPropagation();
       const id = Number(btn.getAttribute('data-request-id'));
       const item = [...state.items, ...state.userListings].find(i => i.id === id);
-      if (item) openItemDetailModal(item);
+      if (item) dismissItemAndMatch(item);
     });
   });
 
@@ -831,6 +897,8 @@ function toggleSaveItem(itemId) {
 
 function renderRailMeetups() {
   const rail = document.getElementById('railMeetupsList');
+  if (!rail) return;
+
   rail.innerHTML = state.meetups.slice(0, 2).map(m => `
     <div class="rounded-2xl bg-paper p-3 border border-line space-y-1">
       <div class="text-xs font-bold text-ink truncate">${escapeHtml(m.title)}</div>
@@ -844,15 +912,22 @@ function renderRailMeetups() {
 }
 
 function renderCounts() {
-  document.getElementById('navListingsCount').textContent = String(state.userListings.length);
+  const listingsEl = document.getElementById('navListingsCount');
+  const matchesEl = document.getElementById('navMatchesCount');
+  const meetupsEl = document.getElementById('navMeetupsCount');
+  const savedEl = document.getElementById('navSavedCount');
+
+  if (listingsEl) listingsEl.textContent = String(state.userListings.length);
   const activeMatchesCount = state.matches.filter(m => state.matchedItemIds.includes(m.itemId)).length;
-  document.getElementById('navMatchesCount').textContent = String(activeMatchesCount);
-  document.getElementById('navMeetupsCount').textContent = String(state.meetups.length);
-  document.getElementById('navSavedCount').textContent = String(state.savedItemIds.length);
+  if (matchesEl) matchesEl.textContent = String(activeMatchesCount);
+  if (meetupsEl) meetupsEl.textContent = String(state.meetups.length);
+  if (savedEl) savedEl.textContent = String(state.savedItemIds.length);
 }
 
 function renderAuthButton() {
   const btn = document.getElementById('authBtn');
+  if (!btn) return;
+
   if (state.currentUser) {
     btn.textContent = state.currentUser.name;
     btn.className = 'px-3.5 py-2 rounded-xl bg-sageSoft hover:bg-[#D7E6DC] border border-sage/25 text-xs sm:text-sm font-semibold text-sage transition cursor-pointer whitespace-nowrap';
@@ -875,13 +950,16 @@ function renderAll() {
 function openModal(html) {
   const backdrop = document.getElementById('modalBackdrop');
   const card = document.getElementById('modalCard');
+  if (!backdrop || !card) return;
   card.innerHTML = html;
   backdrop.classList.remove('hidden');
 }
 
 function closeModal() {
-  document.getElementById('modalBackdrop').classList.add('hidden');
-  document.getElementById('modalCard').innerHTML = '';
+  const backdrop = document.getElementById('modalBackdrop');
+  const card = document.getElementById('modalCard');
+  if (backdrop) backdrop.classList.add('hidden');
+  if (card) card.innerHTML = '';
 }
 
 function openPostItemModal() {
@@ -1134,8 +1212,8 @@ function openPostItemModal() {
   openModal(buildPostDialogHtml(mode));
 
   function bindPostDialogEvents() {
-    document.getElementById('closeModalX').addEventListener('click', closeModal);
-    document.getElementById('cancelPostBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalX')?.addEventListener('click', closeModal);
+    document.getElementById('cancelPostBtn')?.addEventListener('click', closeModal);
 
     const fileInput = document.getElementById('postPhotoInput');
     const choosePhotoBtn = document.getElementById('choosePhotoBtn');
@@ -1148,55 +1226,59 @@ function openPostItemModal() {
 
     function syncPhotoPreviewUI() {
       const active = Boolean(uploadedPhoto.dataUrl && uploadedPhoto.fileName);
-      if (active) {
-        photoFileNameLabel.textContent = uploadedPhoto.fileName;
-        photoFileNameLabel.className = 'text-xs sm:text-sm font-medium text-ink truncate';
-        removePhotoBtn.classList.remove('hidden');
-        photoPreviewImg.src = uploadedPhoto.dataUrl;
-        photoPreviewTitle.textContent = uploadedPhoto.fileName;
-        photoPreviewContainer.classList.remove('hidden');
-        photoPreviewContainer.classList.add('flex');
-      } else {
-        photoFileNameLabel.textContent = 'No file chosen';
-        photoFileNameLabel.className = 'text-xs sm:text-sm text-inkMuted truncate';
-        removePhotoBtn.classList.add('hidden');
-        photoPreviewImg.src = '';
-        photoPreviewTitle.textContent = '';
-        photoPreviewContainer.classList.add('hidden');
-        photoPreviewContainer.classList.remove('flex');
+      if (photoFileNameLabel && removePhotoBtn && photoPreviewImg && photoPreviewTitle && photoPreviewContainer) {
+        if (active) {
+          photoFileNameLabel.textContent = uploadedPhoto.fileName;
+          photoFileNameLabel.className = 'text-xs sm:text-sm font-medium text-ink truncate';
+          removePhotoBtn.classList.remove('hidden');
+          photoPreviewImg.src = uploadedPhoto.dataUrl;
+          photoPreviewTitle.textContent = uploadedPhoto.fileName;
+          photoPreviewContainer.classList.remove('hidden');
+          photoPreviewContainer.classList.add('flex');
+        } else {
+          photoFileNameLabel.textContent = 'No file chosen';
+          photoFileNameLabel.className = 'text-xs sm:text-sm text-inkMuted truncate';
+          removePhotoBtn.classList.add('hidden');
+          photoPreviewImg.src = '';
+          photoPreviewTitle.textContent = '';
+          photoPreviewContainer.classList.add('hidden');
+          photoPreviewContainer.classList.remove('flex');
+        }
       }
     }
 
-    choosePhotoBtn.addEventListener('click', (e) => {
+    choosePhotoBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      fileInput.click();
+      fileInput?.click();
     });
 
-    photoPickerBox.addEventListener('click', () => {
-      fileInput.click();
+    photoPickerBox?.addEventListener('click', () => {
+      fileInput?.click();
     });
 
-    photoPickerBox.addEventListener('keydown', (e) => {
+    photoPickerBox?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        fileInput.click();
+        fileInput?.click();
       }
     });
 
-    removePhotoBtn.addEventListener('click', (e) => {
+    removePhotoBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       uploadedPhoto = { dataUrl: null, fileName: '' };
-      fileInput.value = '';
+      if (fileInput) fileInput.value = '';
       syncPhotoPreviewUI();
     });
 
-    fileInput.addEventListener('change', () => {
+    fileInput?.addEventListener('change', () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
       if (!file.type || !file.type.startsWith('image/')) {
         const errEl = document.getElementById('postErrMsg');
-        errEl.textContent = 'Please select a valid image file.';
-        errEl.classList.remove('hidden');
+        if (errEl) {
+          errEl.textContent = 'Please select a valid image file.';
+          errEl.classList.remove('hidden');
+        }
         return;
       }
 
@@ -1208,7 +1290,7 @@ function openPostItemModal() {
             fileName: file.name
           };
           const errEl = document.getElementById('postErrMsg');
-          errEl.classList.add('hidden');
+          errEl?.classList.add('hidden');
           syncPhotoPreviewUI();
         }
       };
@@ -1229,32 +1311,41 @@ function openPostItemModal() {
       openModal(buildPostDialogHtml(mode));
       bindPostDialogEvents();
 
-      document.getElementById('postTitleInput').value = draft.title;
-      document.getElementById('postCourseInput').value = draft.course;
-      document.getElementById('postCategorySelect').value = draft.category;
-      document.getElementById('postConditionInput').value = draft.condition;
-      document.getElementById('postDurationOrPriceInput').value = draft.durationOrPrice;
-      document.getElementById('postSpotInput').value = draft.spot;
+      const titleEl = document.getElementById('postTitleInput');
+      const courseEl = document.getElementById('postCourseInput');
+      const catEl = document.getElementById('postCategorySelect');
+      const condEl = document.getElementById('postConditionInput');
+      const durEl = document.getElementById('postDurationOrPriceInput');
+      const spotEl = document.getElementById('postSpotInput');
+
+      if (titleEl) titleEl.value = draft.title;
+      if (courseEl) courseEl.value = draft.course;
+      if (catEl) catEl.value = draft.category;
+      if (condEl) condEl.value = draft.condition;
+      if (durEl) durEl.value = draft.durationOrPrice;
+      if (spotEl) spotEl.value = draft.spot;
       syncPhotoPreviewUI();
     }
 
-    document.getElementById('modeBorrowBtn').addEventListener('click', () => switchMode('Borrow'));
-    document.getElementById('modeLendBtn').addEventListener('click', () => switchMode('Lend'));
-    document.getElementById('modeSellBtn').addEventListener('click', () => switchMode('Buy / Sell'));
+    document.getElementById('modeBorrowBtn')?.addEventListener('click', () => switchMode('Borrow'));
+    document.getElementById('modeLendBtn')?.addEventListener('click', () => switchMode('Lend'));
+    document.getElementById('modeSellBtn')?.addEventListener('click', () => switchMode('Buy / Sell'));
 
-    document.getElementById('postItemForm').addEventListener('submit', (e) => {
+    document.getElementById('postItemForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const title = document.getElementById('postTitleInput').value.trim();
-      const courseSubject = document.getElementById('postCourseInput').value.trim();
-      const category = document.getElementById('postCategorySelect').value;
-      const conditionRaw = document.getElementById('postConditionInput').value.trim();
-      const durationOrPriceRaw = document.getElementById('postDurationOrPriceInput').value.trim();
-      const spot = document.getElementById('postSpotInput').value.trim() || 'Main Library, entrance';
+      const title = document.getElementById('postTitleInput')?.value.trim() || '';
+      const courseSubject = document.getElementById('postCourseInput')?.value.trim() || '';
+      const category = document.getElementById('postCategorySelect')?.value || 'Books & notes';
+      const conditionRaw = document.getElementById('postConditionInput')?.value.trim() || '';
+      const durationOrPriceRaw = document.getElementById('postDurationOrPriceInput')?.value.trim() || '';
+      const spot = document.getElementById('postSpotInput')?.value.trim() || 'Main Library, entrance';
       const errEl = document.getElementById('postErrMsg');
 
       if (!title) {
-        errEl.textContent = 'Please enter an item name.';
-        errEl.classList.remove('hidden');
+        if (errEl) {
+          errEl.textContent = 'Please enter an item name.';
+          errEl.classList.remove('hidden');
+        }
         return;
       }
 
@@ -1333,9 +1424,9 @@ function openItemDetailModal(item) {
     </div>
   `);
 
-  document.getElementById('closeDetailX').addEventListener('click', closeModal);
-  document.getElementById('closeDetailBtn').addEventListener('click', closeModal);
-  document.getElementById('connectMatchBtn').addEventListener('click', () => {
+  document.getElementById('closeDetailX')?.addEventListener('click', closeModal);
+  document.getElementById('closeDetailBtn')?.addEventListener('click', closeModal);
+  document.getElementById('connectMatchBtn')?.addEventListener('click', () => {
     if (!state.matchedItemIds.includes(item.id)) {
       state.matchedItemIds.push(item.id);
     }
@@ -1381,11 +1472,11 @@ function openPlanMeetupModal(matchObj) {
     </div>
   `);
 
-  document.getElementById('closeMeetupX').addEventListener('click', closeModal);
-  document.getElementById('cancelMeetupBtn').addEventListener('click', closeModal);
-  document.getElementById('confirmMeetupBtn').addEventListener('click', () => {
-    const loc = document.getElementById('meetupLocInput').value.trim() || 'Main Library, entrance';
-    const slot = document.getElementById('meetupTimeInput').value.trim() || 'Today · 3:00 PM';
+  document.getElementById('closeMeetupX')?.addEventListener('click', closeModal);
+  document.getElementById('cancelMeetupBtn')?.addEventListener('click', closeModal);
+  document.getElementById('confirmMeetupBtn')?.addEventListener('click', () => {
+    const loc = document.getElementById('meetupLocInput')?.value.trim() || 'Main Library, entrance';
+    const slot = document.getElementById('meetupTimeInput')?.value.trim() || 'Today · 3:00 PM';
     state.meetups.unshift({
       id: 'm-' + Date.now(),
       title: matchObj.title,
@@ -1448,9 +1539,9 @@ function openAuthModal() {
         </button>
       </div>
     `);
-    document.getElementById('closeAuthX').addEventListener('click', closeModal);
-    document.getElementById('closeAuthBtn').addEventListener('click', closeModal);
-    document.getElementById('signOutBtn').addEventListener('click', () => {
+    document.getElementById('closeAuthX')?.addEventListener('click', closeModal);
+    document.getElementById('closeAuthBtn')?.addEventListener('click', closeModal);
+    document.getElementById('signOutBtn')?.addEventListener('click', () => {
       state.currentUser = null;
       closeModal();
       showToast('Signed out of HulamBai');
@@ -1502,7 +1593,7 @@ function openAuthModal() {
         <input
           id="authIdentifierInput"
           type="text"
-          placeholder="e.g., 149733 or ashlee@campus.edu.ph"
+          placeholder="e.g., 149733 or ashlee.fundal@campus.edu.ph"
           class="w-full rounded-xl bg-paper/70 border border-line px-3.5 py-2.5 text-sm text-ink placeholder-inkMuted/75 focus:outline-none focus:border-sage focus:bg-paperCard transition"
         />
       </div>
@@ -1549,12 +1640,13 @@ function openAuthModal() {
     </form>
   `);
 
-  document.getElementById('closeAuthX').addEventListener('click', closeModal);
-  document.getElementById('cancelAuthBtn').addEventListener('click', closeModal);
+  document.getElementById('closeAuthX')?.addEventListener('click', closeModal);
+  document.getElementById('cancelAuthBtn')?.addEventListener('click', closeModal);
 
   const passwordInput = document.getElementById('authPasswordInput');
   const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-  togglePasswordBtn.addEventListener('click', () => {
+  togglePasswordBtn?.addEventListener('click', () => {
+    if (!passwordInput) return;
     const isHidden = passwordInput.type === 'password';
     passwordInput.type = isHidden ? 'text' : 'password';
     togglePasswordBtn.textContent = isHidden ? 'Hide' : 'Show';
@@ -1567,8 +1659,8 @@ function openAuthModal() {
     renderAuthButton();
   }
 
-  document.getElementById('continueGmailBtn').addEventListener('click', () => {
-    const gmailUser = state.mockUsers.find(u => u.email === 'maya.campus@gmail.com') || state.mockUsers[0];
+  document.getElementById('continueGmailBtn')?.addEventListener('click', () => {
+    const gmailUser = state.mockUsers.find(u => u.email === 'ashlee.fundal@gmail.com') || state.mockUsers[0];
     completeSignIn({
       id: gmailUser.id,
       name: gmailUser.name,
@@ -1578,20 +1670,24 @@ function openAuthModal() {
     });
   });
 
-  document.getElementById('authDialogForm').addEventListener('submit', (e) => {
+  document.getElementById('authDialogForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const identifier = document.getElementById('authIdentifierInput').value.trim();
-    const password = passwordInput.value;
+    const identifier = document.getElementById('authIdentifierInput')?.value.trim() || '';
+    const password = passwordInput?.value || '';
     const errEl = document.getElementById('authErrMsg');
 
     if (!identifier) {
-      errEl.textContent = 'Please enter your Student ID or Email.';
-      errEl.classList.remove('hidden');
+      if (errEl) {
+        errEl.textContent = 'Please enter your Student ID or Email.';
+        errEl.classList.remove('hidden');
+      }
       return;
     }
     if (!password) {
-      errEl.textContent = 'Please enter your password.';
-      errEl.classList.remove('hidden');
+      if (errEl) {
+        errEl.textContent = 'Please enter your password.';
+        errEl.classList.remove('hidden');
+      }
       return;
     }
 
@@ -1608,7 +1704,7 @@ function openAuthModal() {
     }
 
     const derivedName = identifier.includes('@')
-      ? identifier.split('@')[0].replace(/[._-]+/g, ' ').replace(/\w/g, ch => ch.toUpperCase())
+      ? identifier.split('@')[0].replace(/[._-]+/g, ' ').replace(/ \w/g, ch => ch.toUpperCase())
       : `Student ${identifier}`;
 
     completeSignIn({
@@ -1625,27 +1721,27 @@ function openAuthModal() {
 // Event Wiring & Initial Boot
 // =========================================================================
 function openMobileDrawer() {
-  document.getElementById('leftSidebar').classList.remove('-translate-x-full');
-  document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+  document.getElementById('leftSidebar')?.classList.remove('-translate-x-full');
+  document.getElementById('mobileDrawerBackdrop')?.classList.remove('hidden');
 }
 
 function closeMobileDrawer() {
-  document.getElementById('leftSidebar').classList.add('-translate-x-full');
-  document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+  document.getElementById('leftSidebar')?.classList.add('-translate-x-full');
+  document.getElementById('mobileDrawerBackdrop')?.classList.add('hidden');
 }
 
-document.getElementById('mobileMenuBtn').addEventListener('click', openMobileDrawer);
-document.getElementById('closeMobileMenuBtn').addEventListener('click', closeMobileDrawer);
-document.getElementById('mobileDrawerBackdrop').addEventListener('click', closeMobileDrawer);
+document.getElementById('mobileMenuBtn')?.addEventListener('click', openMobileDrawer);
+document.getElementById('closeMobileMenuBtn')?.addEventListener('click', closeMobileDrawer);
+document.getElementById('mobileDrawerBackdrop')?.addEventListener('click', closeMobileDrawer);
 
-document.getElementById('brandLogoBtn').addEventListener('click', () => openBrowseFeed(false, true));
-document.getElementById('heroBrowseBtn').addEventListener('click', () => openBrowseFeed(true, true));
-document.getElementById('heroPostBtn').addEventListener('click', openPostItemModal);
-document.getElementById('openPostModalBtn').addEventListener('click', openPostItemModal);
-document.getElementById('authBtn').addEventListener('click', openAuthModal);
-document.getElementById('dismissToastBtn').addEventListener('click', hideToast);
-document.getElementById('viewAllMeetupsBtn').addEventListener('click', openMeetupsView);
-document.getElementById('railGoMatchesBtn').addEventListener('click', () => setSpaceNav('matches'));
+document.getElementById('brandLogoBtn')?.addEventListener('click', () => openBrowseFeed(false, true));
+document.getElementById('heroBrowseBtn')?.addEventListener('click', () => openBrowseFeed(true, true));
+document.getElementById('heroPostBtn')?.addEventListener('click', openPostItemModal);
+document.getElementById('openPostModalBtn')?.addEventListener('click', openPostItemModal);
+document.getElementById('authBtn')?.addEventListener('click', openAuthModal);
+document.getElementById('dismissToastBtn')?.addEventListener('click', hideToast);
+document.getElementById('viewAllMeetupsBtn')?.addEventListener('click', openMeetupsView);
+document.getElementById('railGoMatchesBtn')?.addEventListener('click', () => setSpaceNav('matches'));
 
 document.querySelectorAll('.nav-item').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1665,7 +1761,7 @@ document.querySelectorAll('.type-tab').forEach(btn => {
   });
 });
 
-document.getElementById('sortSelect').addEventListener('change', (e) => {
+document.getElementById('sortSelect')?.addEventListener('change', (e) => {
   state.sortBy = e.target.value;
   renderItems();
 });
@@ -1680,12 +1776,12 @@ function handleSearchInput(value) {
   renderItems();
 }
 
-desktopSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
-mobileSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
-clearSearchBtn.addEventListener('click', () => handleSearchInput(''));
-mobileClearSearchBtn.addEventListener('click', () => handleSearchInput(''));
+desktopSearch?.addEventListener('input', (e) => handleSearchInput(e.target.value));
+mobileSearch?.addEventListener('input', (e) => handleSearchInput(e.target.value));
+clearSearchBtn?.addEventListener('click', () => handleSearchInput(''));
+mobileClearSearchBtn?.addEventListener('click', () => handleSearchInput(''));
 
-document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+document.getElementById('modalBackdrop')?.addEventListener('click', (e) => {
   if (e.target.id === 'modalBackdrop') closeModal();
 });
 
@@ -1697,7 +1793,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('scroll', syncScrollTopButton, { passive: true });
-document.getElementById('scrollTopBtn').addEventListener('click', () => {
+document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 

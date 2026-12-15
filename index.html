@@ -390,9 +390,14 @@
         class="hidden toast-anim rounded-2xl bg-sageSoft border border-sage/20 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-sage font-medium"
       >
         <span id="statusToastText">Ready</span>
-        <button id="dismissToastBtn" type="button" class="text-xs font-bold hover:underline cursor-pointer">
-          Dismiss
-        </button>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="undoToastBtn" type="button" class="hidden text-xs font-bold underline hover:opacity-80 cursor-pointer">
+            Undo
+          </button>
+          <button id="dismissToastBtn" type="button" class="text-xs font-bold hover:underline cursor-pointer">
+            Dismiss
+          </button>
+        </div>
       </div>
     </main>
 
