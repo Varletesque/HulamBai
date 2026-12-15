@@ -1,0 +1,34 @@
+/* font and background color for the whole page */
+body {
+font-family: 'Inter', Arial, sans-serif;
+background-color: #FAFBF9;
+color: #1A241E;
+}
+
+/* green gradient background for the top banner */
+.hero-mesh {
+background-color: #EBF2EC;
+background-image:
+radial-gradient(circle at 88% 18%, rgba(46, 111, 64, 0.12), transparent 46%),
+radial-gradient(circle at 12% 92%, rgba(200, 222, 201, 0.45), transparent 52%);
+}
+
+/* card moves up a bit when hovered */
+.card-lift {
+transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-lift:hover {
+transform: translateY(-3px);
+border-color: rgba(46, 111, 64, 0.35);
+box-shadow: 0 12px 24px rgba(23, 58, 33, 0.12);
+}
+
+/* hide scrollbar on category buttons */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+.no-scrollbar {
+scrollbar-width: none;
+}
