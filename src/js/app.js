@@ -150,3 +150,132 @@ function renderListings() {
     `;
   }).join("");
 }
+
+function openDetailModal(id) {
+  const item = state.listings.find((l) => l.id === id);
+  if (!item || !$("detailModal") || !$("detailModalBody")) return;
+  state.selectedListingId = id;
+  $("detailModalBody").innerHTML = `
+    <h2>${escapeHtml(item.title)}</h2>
+    <p>${escapeHtml(item.description)}</p>
+    <p><strong>Campus:</strong> ${escapeHtml(item.campus)}</p>
+    <p><strong>Meetup Spot:</strong> ${escapeHtml(item.meetupSpot)}</p>
+    <button type="button" class="btn-primary" onclick="confirmRequest('${escapeHtml(item.id)}')">
+      ${item.type === "borrow" ? "Send Borrow Request" : "Arrange Campus Meetup"}
+    </button>
+  `;
+  $("detailModal").classList.remove("hidden");
+}
+
+function closeDetailModal() {
+  $("detailModal")?.classList.add("hidden");
+}
+
+function confirmRequest(id) {
+  const item = state.listings.find((l) => l.id === id);
+  if (!item) return;
+  if (!state.user) {
+    closeDetailModal();
+    $("authModal")?.classList.remove("hidden");
+    showToast("Sign in first to send a request.");
+    return;
+  }
+  closeDetailModal();
+  showToast(`Request sent to ${item.owner} (${item.meetupSpot}).`);
+}
+
+function togglePostPriceField() {
+  const isBuy = $("postType")?.value === "buy";
+  if ($("postPriceGroup")) $("postPriceGroup").style.display = isBuy ? "block" : "none";
+}
+
+function handlePhotoUpload(e) {
+  const file = e.target.files?.[0];
+  const preview = $("postPhotoPreview");
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.uploadedImageDataUrl = ev.target?.result || "";
+    if (preview && state.uploadedImageDataUrl) {
+      preview.src = state.uploadedImageDataUrl;
+      preview.classList.remove("hidden");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function handlePostSubmit(e) {
+  e.preventDefault();
+  if (!state.user) {
+    showToast("Please sign in before posting an item.");
+    return;
+  }
+  const title = $("postTitle")?.value.trim();
+  const meetupSpot = $("postMeetupSpot")?.value.trim();
+  const description = $("postDescription")?.value.trim();
+  if (!title || !meetupSpot || !description) {
+    showToast("Complete the title, meetup spot, and description.");
+    return;
+  }
+  const type = $("postType")?.value || "borrow";
+  state.listings.unshift({
+    id: `hb-${Date.now()}`,
+    title,
+    type,
+    price: type === "buy" ? Number($("postPrice")?.value || 0) : 0,
+    category: $("postCategory")?.value || CATEGORIES[1],
+    condition: $("postCondition")?.value || "Good",
+    campus: $("postCampus")?.value || CAMPUSES[0],
+    meetupSpot,
+    description,
+    imageUrl: state.uploadedImageDataUrl,
+    owner: state.user.name,
+    ownerId: state.user.credential,
+    verified: true
+  });
+  renderListings();
+  $("postModal")?.classList.add("hidden");
+  $("postForm")?.reset();
+  state.uploadedImageDataUrl = "";
+  $("postPhotoPreview")?.classList.add("hidden");
+  showToast("Item posted to HulamBai!");
+}
+
+function togglePasswordVisibility() {
+  const pw = $("authPassword");
+  const btn = $("togglePasswordBtn");
+  if (!pw || !btn) return;
+  const show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  btn.textContent = show ? "Hide" : "Show";
+}
+
+function signInCredential(e) {
+  e.preventDefault();
+  const cred = $("authCredential")?.value.trim();
+  const pw = $("authPassword")?.value || "";
+  if (!cred || !pw) {
+    showToast("Enter your Student ID/Email and password.");
+    return;
+  }
+  state.user = { name: cred.split("@")[0], credential: cred };
+  if ($("authPassword")) $("authPassword").value = "";
+  syncAuthUI();
+  $("authModal")?.classList.add("hidden");
+  showToast(`Signed in as ${state.user.name}.`);
+}
+
+function signOutUser() {
+  state.user = null;
+  syncAuthUI();
+  showToast("Signed out.");
+}
+
+function syncAuthUI() {
+  const loggedIn = Boolean(state.user);
+  $("authSignedOut")?.classList.toggle("hidden", loggedIn);
+  $("authSignedIn")?.classList.toggle("hidden", !loggedIn);
+  if ($("signedInUserLabel")) {
+    $("signedInUserLabel").textContent = loggedIn ? `${state.user.name} (${state.user.credential})` : "";
+  }
+}
