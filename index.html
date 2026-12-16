@@ -300,6 +300,20 @@
 
       <!-- 4. Explore Items Feed & Workspace Section -->
       <section id="feed-section" tabindex="-1" class="space-y-5 focus:outline-none">
+
+        <!-- Mobile back bar (shown on phones when not in Browse) -->
+        <div id="mobileBackBar" class="hidden lg:hidden">
+          <button
+            id="mobileBackBtn"
+            type="button"
+            aria-label="Back to Browse items"
+            class="inline-flex items-center gap-2 -ml-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-sage hover:bg-sageSoft transition cursor-pointer"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Browse</span>
+          </button>
+        </div>
+        
         <!-- Dynamic View Title/Subtitle & Live on Campus Indicator -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>

@@ -408,6 +408,11 @@ function syncSpaceModeUI() {
     if (titleEl) titleEl.textContent = 'Saved items';
     if (subtitleEl) subtitleEl.textContent = 'The things you’re keeping an eye on.';
   }
+
+    const backBar = document.getElementById('mobileBackBar');
+  if (backBar) {
+    backBar.classList.toggle('hidden', state.currentSpace === 'browse');
+  }
 }
 
 function syncScrollTopButton() {
@@ -1730,6 +1735,7 @@ function closeMobileDrawer() {
   document.getElementById('mobileDrawerBackdrop')?.classList.add('hidden');
 }
 
+document.getElementById('mobileBackBtn')?.addEventListener('click', () => openBrowseFeed(true, false));
 document.getElementById('mobileMenuBtn')?.addEventListener('click', openMobileDrawer);
 document.getElementById('closeMobileMenuBtn')?.addEventListener('click', closeMobileDrawer);
 document.getElementById('mobileDrawerBackdrop')?.addEventListener('click', closeMobileDrawer);
