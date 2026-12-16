@@ -701,10 +701,8 @@ const TYPE_TAG_STYLES = {
 function renderItemCard(item) {
   const isSaved = state.savedItemIds.includes(item.id);
   const displayType = item.listingSubType === 'Lend' ? 'Lend' : item.type;
-  const isBorrowOrLend = displayType === 'Borrow' || displayType === 'Lend';
-  const badgeLabel = isBorrowOrLend
-    ? displayType
-    : `Buy / Sell · ₱${Number(item.price || 0).toLocaleString()}`;
+  const tagStyle = TYPE_TAG_STYLES[displayType] || TYPE_TAG_STYLES['Buy / Sell'];
+const priceText = isBorrowOrLend ? '' : `₱${Number(item.price || 0).toLocaleString()}`;
 
   return `
     <article
@@ -716,10 +714,10 @@ function renderItemCard(item) {
           ${getItemVisualHtml(item, 'w-full h-36 sm:h-40 rounded-2xl')}
 
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold shadow-2xs ${
-              isBorrowOrLend ? 'bg-sageSoft text-sage' : 'bg-[#FDF3E3] text-[#8A5314]'
-            }">
-              ${escapeHtml(badgeLabel)}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold shadow-2xs ${tagStyle.cls}">
+              <span class="w-1.5 h-1.5 rounded-full ${tagStyle.dot}" aria-hidden="true"></span>
+              <span>${escapeHtml(displayType)}</span>
+              ${priceText ? `<span class="font-extrabold">· ${escapeHtml(priceText)}</span>` : ''}
             </span>
             <button
               type="button"
