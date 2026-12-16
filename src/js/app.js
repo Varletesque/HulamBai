@@ -1832,6 +1832,48 @@ document.getElementById('mobileBackBtn')?.addEventListener('click', () => openBr
 document.getElementById('mobileMenuBtn')?.addEventListener('click', openMobileDrawer);
 document.getElementById('closeMobileMenuBtn')?.addEventListener('click', closeMobileDrawer);
 document.getElementById('mobileDrawerBackdrop')?.addEventListener('click', closeMobileDrawer);
+// Swipe right from the left edge to open the drawer; swipe left to close it (phones and tablets)
+(function initDrawerSwipe() {
+  const EDGE_ZONE = 40;     // px from the left edge where an opening swipe may start
+  const MIN_DISTANCE = 60;  // px the finger must travel sideways
+  const MAX_VERTICAL = 50;  // ignore swipes that are mostly vertical (scrolling)
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  const isMobile = () => window.innerWidth < 1024;
+  const drawerOpen = () => !document.getElementById('leftSidebar').classList.contains('-translate-x-full');
+  const modalOpen = () => !document.getElementById('modalBackdrop').classList.contains('hidden');
+
+  function start(x, y, target) {
+    if (!isMobile() || modalOpen()) return;
+    startX = x;
+    startY = y;
+    const inChips = target && target.closest && target.closest('#categoryChipsRow');
+    tracking = drawerOpen() || (x <= EDGE_ZONE && !inChips);
+  }
+
+  function end(x, y) {
+    if (!tracking) return;
+    tracking = false;
+    const dx = x - startX;
+    if (Math.abs(y - startY) > MAX_VERTICAL) return;
+    if (!drawerOpen() && dx > MIN_DISTANCE) openMobileDrawer();
+    else if (drawerOpen() && dx < -MIN_DISTANCE) closeMobileDrawer();
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.target);
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    end(t.clientX, t.clientY);
+  }, { passive: true });
+
+  // Mouse drag works too, so you can test the swipe on a desktop browser in a narrow window
+  document.addEventListener('mousedown', (e) => start(e.clientX, e.clientY, e.target));
+  document.addEventListener('mouseup', (e) => end(e.clientX, e.clientY));
+})();
 
 document.getElementById('brandLogoBtn')?.addEventListener('click', () => openBrowseFeed(false, true));
 document.getElementById('heroBrowseBtn')?.addEventListener('click', () => openBrowseFeed(true, true));
