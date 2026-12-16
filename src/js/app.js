@@ -666,14 +666,30 @@ function renderMeetupsView(container) {
             </div>
           </div>
 
-          <span class="px-3 py-1 rounded-full bg-sageSoft text-sage text-xs font-semibold shrink-0 inline-flex items-center gap-1">
-            <span>✓</span>
-            <span>${escapeHtml(meetup.status || 'Confirmed')}</span>
-          </span>
+          <div class="flex flex-col items-end gap-2 shrink-0">
+            <span class="px-3 py-1 rounded-full bg-sageSoft text-sage text-xs font-semibold inline-flex items-center gap-1">
+              <span>✓</span>
+              <span>${escapeHtml(meetup.status || 'Confirmed')}</span>
+            </span>
+            <button
+              type="button"
+              data-cancel-meetup-id="${escapeHtml(String(meetup.id))}"
+              class="cancel-meetup-btn px-3 py-1.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-xs font-semibold transition cursor-pointer"
+            >
+              Cancel meetup
+            </button>
+          </div>
         </div>
       `).join('')}
     </div>
   `;
+
+    container.querySelectorAll('.cancel-meetup-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const meetup = state.meetups.find(m => String(m.id) === btn.getAttribute('data-cancel-meetup-id'));
+      if (meetup) openCancelMeetupModal(meetup);
+    });
+  });
 }
 
 function renderItemCard(item) {
@@ -773,11 +789,27 @@ function renderItems() {
     }
 
     container.innerHTML = `
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${filteredUserListings.map(renderItemCard).join('')}
-      </div>
-    `;
-    attachItemCardListeners(container);
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${filteredUserListings.map(item => `
+        <div class="space-y-2">
+          ${renderItemCard(item)}
+          <button
+            type="button"
+            data-delete-listing-id="${item.id}"
+            class="delete-listing-btn w-full px-4 py-2.5 rounded-xl border border-line bg-paperCard hover:bg-paperSubtle text-red-600 text-sm font-semibold transition cursor-pointer"
+          >
+            Delete listing
+          </button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  attachItemCardListeners(container);
+  container.querySelectorAll('.delete-listing-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      deleteListing(Number(btn.getAttribute('data-delete-listing-id')));
+    });
+  });
     return;
   }
 
@@ -1408,12 +1440,49 @@ function openPostItemModal() {
       state.userListings.unshift(newItem);
       state.items.unshift(newItem);
       closeModal();
-      showToast(`Published ${mode.toLowerCase()} post "${title}"`);
+      showToast(`Published ${mode.toLowerCase()} post "${title}"`, {
+      label: 'Undo',
+      onClick: () => {
+        removeListing(newItem.id);
+        renderAll();
+        showToast(`Removed post "${title}"`);
+      }
+    });
       renderAll();
     });
   }
 
   bindPostDialogEvents();
+}
+function removeListing(itemId) {
+  const item = state.userListings.find(i => i.id === itemId);
+  if (!item) return null;
+  const itemIndex = state.items.findIndex(i => i.id === itemId);
+  const wasSaved = state.savedItemIds.includes(itemId);
+  state.userListings = state.userListings.filter(i => i.id !== itemId);
+  state.items = state.items.filter(i => i.id !== itemId);
+  state.savedItemIds = state.savedItemIds.filter(id => id !== itemId);
+  return { item, itemIndex, wasSaved };
+}
+
+function restoreListing(saved) {
+  state.userListings.unshift(saved.item);
+  state.items.splice(Math.min(saved.itemIndex, state.items.length), 0, saved.item);
+  if (saved.wasSaved) state.savedItemIds.push(saved.item.id);
+}
+
+function deleteListing(itemId) {
+  const saved = removeListing(itemId);
+  if (!saved) return;
+  renderAll();
+  showToast(`Deleted "${saved.item.title}"`, {
+    label: 'Undo',
+    onClick: () => {
+      restoreListing(saved);
+      renderAll();
+      showToast(`Restored "${saved.item.title}"`);
+    }
+  });
 }
 
 function openItemDetailModal(item) {
