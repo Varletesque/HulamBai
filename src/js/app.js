@@ -692,17 +692,13 @@ function renderMeetupsView(container) {
   });
 }
 
-const TYPE_TAG_STYLES = {
-  'Borrow': { dot: 'bg-[#2F7DB8]', cls: 'bg-[#E1EEF8] text-[#134B73] border-[#B9D5EC]' },
-  'Lend': { dot: 'bg-[#2E8B57]', cls: 'bg-[#E1F3E8] text-[#17613A] border-[#B5DEC3]' },
-  'Buy / Sell': { dot: 'bg-[#D98A1F]', cls: 'bg-[#FDF0D9] text-[#7A4A0C] border-[#F0D3A0]' }
-};
-
 function renderItemCard(item) {
   const isSaved = state.savedItemIds.includes(item.id);
   const displayType = item.listingSubType === 'Lend' ? 'Lend' : item.type;
-  const tagStyle = TYPE_TAG_STYLES[displayType] || TYPE_TAG_STYLES['Buy / Sell'];
-const priceText = isBorrowOrLend ? '' : `₱${Number(item.price || 0).toLocaleString()}`;
+  const isBorrowOrLend = displayType === 'Borrow' || displayType === 'Lend';
+  const badgeLabel = isBorrowOrLend
+    ? displayType
+    : `Buy / Sell · ₱${Number(item.price || 0).toLocaleString()}`;
 
   return `
     <article
@@ -714,10 +710,10 @@ const priceText = isBorrowOrLend ? '' : `₱${Number(item.price || 0).toLocaleSt
           ${getItemVisualHtml(item, 'w-full h-36 sm:h-40 rounded-2xl')}
 
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold shadow-2xs ${tagStyle.cls}">
-              <span class="w-1.5 h-1.5 rounded-full ${tagStyle.dot}" aria-hidden="true"></span>
-              <span>${escapeHtml(displayType)}</span>
-              ${priceText ? `<span class="font-extrabold">· ${escapeHtml(priceText)}</span>` : ''}
+            <span class="px-3 py-1 rounded-full text-xs font-semibold shadow-2xs ${
+              isBorrowOrLend ? 'bg-sageSoft text-sage' : 'bg-[#FDF3E3] text-[#8A5314]'
+            }">
+              ${escapeHtml(badgeLabel)}
             </span>
             <button
               type="button"
@@ -1610,75 +1606,6 @@ function cancelMatch(itemId) {
   });
 }
 
-function openCancelMeetupModal(meetup) {
-  openModal(`
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-extrabold text-ink">Cancel meetup</h3>
-      <button type="button" id="closeCancelMeetupX" aria-label="Close modal" class="text-inkMuted hover:text-ink px-2 py-1 rounded-lg hover:bg-paperSubtle cursor-pointer">✕</button>
-    </div>
-    <p class="text-xs sm:text-sm text-inkMuted mb-4">
-      You are cancelling your meetup for <strong class="text-ink">${escapeHtml(meetup.title)}</strong> with <strong class="text-ink">${escapeHtml(meetup.peerName)}</strong>.
-    </p>
-    <div>
-      <label for="cancelReasonInput" class="block text-sm font-semibold text-ink mb-2">Why are you cancelling this meetup?</label>
-      <textarea
-        id="cancelReasonInput"
-        rows="4"
-        maxlength="300"
-        placeholder="Type your reason here"
-        class="w-full rounded-xl bg-paper border border-line px-3 py-2.5 text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-sage resize-none"
-      ></textarea>
-      <div class="flex items-center justify-between mt-1">
-        <p id="cancelReasonErr" class="hidden text-xs font-medium text-red-600">Please tell us why you are cancelling.</p>
-        <p id="cancelReasonCount" class="ml-auto text-[11px] text-inkMuted">0 / 300</p>
-      </div>
-    </div>
-    <div class="flex justify-end gap-2 mt-6">
-      <button type="button" id="keepMeetupBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-xs font-semibold text-ink cursor-pointer">Keep meetup</button>
-      <button type="button" id="confirmCancelMeetupBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Cancel meetup</button>
-    </div>
-  `);
-
-  const reasonInput = document.getElementById('cancelReasonInput');
-  const errEl = document.getElementById('cancelReasonErr');
-  const countEl = document.getElementById('cancelReasonCount');
-
-  reasonInput.addEventListener('input', () => {
-    countEl.textContent = `${reasonInput.value.length} / 300`;
-    errEl.classList.add('hidden');
-  });
-
-  document.getElementById('closeCancelMeetupX').addEventListener('click', closeModal);
-  document.getElementById('keepMeetupBtn').addEventListener('click', closeModal);
-
-  document.getElementById('confirmCancelMeetupBtn').addEventListener('click', () => {
-    const reason = reasonInput.value.trim();
-    if (!reason) {
-      errEl.classList.remove('hidden');
-      reasonInput.focus();
-      return;
-    }
-
-    const index = state.meetups.findIndex(m => m.id === meetup.id);
-    state.meetups = state.meetups.filter(m => m.id !== meetup.id);
-
-    const record = { ...meetup, cancelReason: reason, cancelledAt: new Date().toISOString() };
-    state.cancelledMeetups = state.cancelledMeetups || [];
-    state.cancelledMeetups.push(record);
-
-    closeModal();
-    renderAll();
-    showToast(`Meetup cancelled for "${meetup.title}"`, {
-      label: 'Undo',
-      onClick: () => {
-        state.cancelledMeetups = state.cancelledMeetups.filter(r => r !== record);
-        state.meetups.splice(Math.max(index, 0), 0, meetup);
-        renderAll();
-        showToast(`Meetup restored for "${meetup.title}"`);
-      }
-    });
-  });
-}
 
 function openPlanMeetupModal(matchObj) {
   openModal(`
