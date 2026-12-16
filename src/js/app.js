@@ -256,25 +256,30 @@ function getMatchPreviewHtml(match) {
 // =========================================================================
 // Toast Notification & Navigation Controls
 // =========================================================================
-function showToast(msg, undoAction = null) {
+function showToast(msg, action = null) {
   const bar = document.getElementById('statusToastBar');
   const text = document.getElementById('statusToastText');
-  const undoBtn = document.getElementById('undoToastBtn');
+  const actionBtn = document.getElementById('toastActionBtn');
   if (!bar || !text) return;
 
   text.textContent = msg;
-  lastUndoAction = typeof undoAction === 'function' ? undoAction : null;
-
-  if (undoBtn) {
-    undoBtn.classList.toggle('hidden', !lastUndoAction);
-  }
-
   bar.classList.remove('hidden');
+
+  if (actionBtn) {
+    if (action) {
+      actionBtn.textContent = action.label;
+      actionBtn.classList.remove('hidden');
+      actionBtn.onclick = () => action.onClick();
+    } else {
+      actionBtn.classList.add('hidden');
+      actionBtn.onclick = null;
+    }
+  }
 
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     hideToast();
-  }, 4500);
+  }, action ? 8000 : 4200);
 }
 
 function hideToast() {
@@ -580,7 +585,7 @@ function renderMatchesView(container) {
             <p class="text-sm text-inkMuted">
               ${escapeHtml(m.peerName)} is ready to connect. Skip the awkward intro and arrange a handoff.
             </p>
-            <div class="pt-2">
+            <div class="pt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 data-match-item-id="${m.itemId}"
@@ -589,12 +594,24 @@ function renderMatchesView(container) {
                 <span>Plan a meetup</span>
                 <span aria-hidden="true">→</span>
               </button>
+              <button
+                type="button"
+                data-cancel-match-id="${m.itemId}"
+                class="cancel-match-btn px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-sm font-semibold transition cursor-pointer"
+              >
+                Cancel match
+              </button>
             </div>
           </div>
         </div>
       `).join('')}
     </div>
   `;
+  container.querySelectorAll('.cancel-match-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      cancelMatch(Number(btn.getAttribute('data-cancel-match-id')));
+    });
+  });
 
   container.querySelectorAll('.plan-meetup-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1431,24 +1448,92 @@ function openItemDetailModal(item) {
 
   document.getElementById('closeDetailX')?.addEventListener('click', closeModal);
   document.getElementById('closeDetailBtn')?.addEventListener('click', closeModal);
-  document.getElementById('connectMatchBtn')?.addEventListener('click', () => {
-    if (!state.matchedItemIds.includes(item.id)) {
-      state.matchedItemIds.push(item.id);
+  document.getElementById('connectMatchBtn').addEventListener('click', () => {
+  const alreadyMatched = state.matchedItemIds.includes(item.id);
+  if (!alreadyMatched) {
+    state.matchedItemIds.push(item.id);
+  }
+  if (!state.matches.some(m => m.itemId === item.id)) {
+    state.matches.unshift({
+      itemId: item.id,
+      title: item.title,
+      peerName: item.owner,
+      imageUrl: item.imageUrl || null,
+      art: item.art,
+      defaultSpot: item.campusSpot,
+      defaultTime: 'Today · 3:30 PM'
+    });
+  }
+  closeModal();
+  showToast(`Matched with ${item.owner} for "${item.title}"`, alreadyMatched ? null : {
+    label: 'Undo',
+    onClick: () => {
+      removeMatch(item.id);
+      setSpaceNav('browse');
+      showToast(`Match undone for "${item.title}"`);
     }
-    if (!state.matches.some(m => m.itemId === item.id)) {
-      state.matches.unshift({
-        itemId: item.id,
-        title: item.title,
-        peerName: item.owner,
-        imageUrl: item.imageUrl || null,
-        art: item.art,
-        defaultSpot: item.campusSpot,
-        defaultTime: 'Today · 3:30 PM'
-      });
+  });
+  setSpaceNav('matches');
+});
+}
+
+function removeMatch(itemId) {
+  const match = state.matches.find(m => m.itemId === itemId);
+  if (!match) return null;
+  const removedMeetups = state.meetups.filter(m => m.title === match.title);
+  state.matchedItemIds = state.matchedItemIds.filter(id => id !== itemId);
+  state.matches = state.matches.filter(m => m.itemId !== itemId);
+  state.meetups = state.meetups.filter(m => m.title !== match.title);
+  return { match, removedMeetups };
+}
+
+function restoreMatch(saved) {
+  state.matchedItemIds.push(saved.match.itemId);
+  state.matches.unshift(saved.match);
+  state.meetups = [...saved.removedMeetups, ...state.meetups];
+}
+
+function cancelMatch(itemId) {
+  const saved = removeMatch(itemId);
+  if (!saved) return;
+  renderAll();
+  showToast(`Cancelled match for "${saved.match.title}"`, {
+    label: 'Undo',
+    onClick: () => {
+      restoreMatch(saved);
+      renderAll();
+      showToast(`Restored match for "${saved.match.title}"`);
     }
-    closeModal();
-    showToast(`Matched with ${item.owner} for "${item.title}"`);
-    setSpaceNav('matches');
+  });
+}
+
+function removeMatch(itemId) {
+  const match = state.matches.find(m => m.itemId === itemId);
+  if (!match) return null;
+  const removedMeetups = state.meetups.filter(m => m.title === match.title);
+  state.matchedItemIds = state.matchedItemIds.filter(id => id !== itemId);
+  state.matches = state.matches.filter(m => m.itemId !== itemId);
+  state.meetups = state.meetups.filter(m => m.title !== match.title);
+  return { match, removedMeetups };
+}
+
+function restoreMatch(saved) {
+  state.matchedItemIds.push(saved.match.itemId);
+  state.matches.unshift(saved.match);
+  state.meetups = [...saved.removedMeetups, ...state.meetups];
+}
+
+function cancelMatch(itemId) {
+  const saved = removeMatch(itemId);
+  if (!saved) return;
+  renderAll();
+  showToast(`Cancelled match for "${saved.match.title}"`, {
+    label: 'Undo',
+    onClick: () => {
+      restoreMatch(saved);
+      renderAll();
+      showToast(`Restored match for "${saved.match.title}"`);
+    }
   });
 }
 
@@ -1482,16 +1567,24 @@ function openPlanMeetupModal(matchObj) {
   document.getElementById('confirmMeetupBtn')?.addEventListener('click', () => {
     const loc = document.getElementById('meetupLocInput')?.value.trim() || 'Main Library, entrance';
     const slot = document.getElementById('meetupTimeInput')?.value.trim() || 'Today · 3:00 PM';
-    state.meetups.unshift({
-      id: 'm-' + Date.now(),
-      title: matchObj.title,
-      peerName: matchObj.peerName,
-      location: loc,
-      timeSlot: slot,
-      status: 'Confirmed'
-    });
-    closeModal();
-    showToast(`Meetup confirmed for "${matchObj.title}"`);
+    const newMeetup = {
+  id: 'm-' + Date.now(),
+  title: matchObj.title,
+  peerName: matchObj.peerName,
+  location: loc,
+  timeSlot: slot,
+  status: 'Confirmed'
+};
+  state.meetups.unshift(newMeetup);
+  closeModal();
+  showToast(`Meetup confirmed for "${matchObj.title}"`, {
+    label: 'Undo',
+    onClick: () => {
+      state.meetups = state.meetups.filter(m => m.id !== newMeetup.id);
+      setSpaceNav('matches');
+      showToast(`Meetup cancelled for "${matchObj.title}"`);
+    }
+  });
     setSpaceNav('meetups');
   });
 }
