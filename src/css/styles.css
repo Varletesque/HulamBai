@@ -148,6 +148,11 @@ body {
   filter: brightness(0) saturate(100%) invert(48%) sepia(26%) saturate(581%) hue-rotate(195deg) brightness(113%) contrast(194%);
 }
 
+.dark .logo-dark-blue {
+  filter: brightness(0) saturate(100%) invert(76%) sepia(26%) saturate(800%)
+    hue-rotate(185deg) brightness(103%) contrast(101%);
+}
+
 .dark .icon-tint-muted {
   filter: brightness(0) saturate(100%) invert(68%) sepia(18%) saturate(221%) hue-rotate(189deg) brightness(85%) contrast(172%);
 }
