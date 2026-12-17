@@ -597,7 +597,7 @@ function renderMatchesView(container) {
   `;
   container.querySelectorAll('.cancel-match-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      cancelMatch(Number(btn.getAttribute('data-cancel-match-id')));
+      openCancelMatchModal(Number(btn.getAttribute('data-cancel-match-id')));
     });
   });
 
@@ -1569,6 +1569,33 @@ function cancelMatch(itemId) {
       renderAll();
       showToast(`Restored match for "${saved.match.title}"`);
     }
+  });
+}
+
+function openCancelMatchModal(itemId) {
+  const match = state.matches.find(m => m.itemId === itemId);
+  if (!match) return;
+
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-extrabold text-ink">Cancel match?</h3>
+      <button type="button" id="closeCancelMatchX" aria-label="Close modal" class="text-inkMuted hover:text-ink px-2 py-1 rounded-lg hover:bg-paperSubtle cursor-pointer">✕</button>
+    </div>
+    <p class="text-xs sm:text-sm text-inkMuted">
+      Are you sure you want to cancel your match for <strong class="text-ink">${escapeHtml(match.title)}</strong> with <strong class="text-ink">${escapeHtml(match.peerName)}</strong>?
+      Any meetup planned for this item will be removed too. You can undo this right after.
+    </p>
+    <div class="flex justify-end gap-2 mt-6">
+      <button type="button" id="keepMatchBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-paperHover text-xs font-semibold text-ink cursor-pointer">Keep match</button>
+      <button type="button" id="confirmCancelMatchBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Yes, cancel match</button>
+    </div>
+  `);
+
+  document.getElementById('closeCancelMatchX')?.addEventListener('click', closeModal);
+  document.getElementById('keepMatchBtn')?.addEventListener('click', closeModal);
+  document.getElementById('confirmCancelMatchBtn')?.addEventListener('click', () => {
+    closeModal();
+    cancelMatch(itemId);
   });
 }
 
