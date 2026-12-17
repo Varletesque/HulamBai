@@ -674,7 +674,7 @@ function renderMeetupsView(container) {
             <button
               type="button"
               data-cancel-meetup-id="${escapeHtml(String(meetup.id))}"
-              class="cancel-meetup-btn px-3 py-1.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-xs font-semibold transition cursor-pointer"
+              class="cancel-meetup-btn mt-12 px-3 py-1.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-xs font-semibold transition cursor-pointer"
             >
               Cancel meetup
             </button>
