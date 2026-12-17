@@ -1,4 +1,53 @@
-/* HulamBai Custom Styles & Scrollbar Rules */
+/* HulamBai Custom Styles, Theme Tokens & Scrollbar Rules */
+
+/* Theme tokens are stored as "R G B" so Tailwind can add opacity (e.g. bg-paper/95). */
+:root {
+  --paper: 250 248 243;
+  --paper-card: 255 255 255;
+  --paper-subtle: 242 239 231;
+  --paper-hover: 231 226 214;
+  --sage: 38 83 57;
+  --sage-hover: 29 66 44;
+  --sage-soft: 231 239 233;
+  --sage-soft-hover: 215 230 220;
+  --on-sage: 255 255 255;
+  --ink: 24 33 28;
+  --ink-muted: 91 103 96;
+  --line: 228 223 211;
+  --line-dashed: 183 199 185;
+  --scroll-thumb: 207 200 184;
+  --scroll-thumb-hover: 182 174 156;
+  --shadow-rgb: 24 33 28;
+  --shadow-a1: 0.04;
+  --shadow-a2: 0.06;
+  --shadow-a3: 0.03;
+  color-scheme: light;
+}
+
+/* Dark mode: midnight indigo */
+.dark {
+  --paper: 15 18 32;
+  --paper-card: 23 27 46;
+  --paper-subtle: 31 36 64;
+  --paper-hover: 42 49 84;
+  --sage: 139 156 255;
+  --sage-hover: 165 178 255;
+  --sage-soft: 35 42 82;
+  --sage-soft-hover: 44 53 100;
+  --on-sage: 11 14 28;
+  --ink: 236 239 250;
+  --ink-muted: 163 172 203;
+  --line: 44 51 84;
+  --line-dashed: 58 67 108;
+  --scroll-thumb: 58 67 108;
+  --scroll-thumb-hover: 78 88 140;
+  --shadow-rgb: 0 0 0;
+  --shadow-a1: 0.3;
+  --shadow-a2: 0.4;
+  --shadow-a3: 0.25;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -6,8 +55,8 @@
 html,
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #FAF8F3;
-  color: #18211C;
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
   margin: 0;
   padding: 0;
   overflow-x: clip;
@@ -20,16 +69,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F2EFE7;
+  background: rgb(var(--paper-subtle));
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CFC8B8;
+  background: rgb(var(--scroll-thumb));
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B6AE9C;
+  background: rgb(var(--scroll-thumb-hover));
 }
 
 /* Dedicated scroll region for feed & workspaces */
@@ -37,7 +86,7 @@ body {
   max-height: 72vh;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #B6AE9C #F2EFE7;
+  scrollbar-color: rgb(var(--scroll-thumb-hover)) rgb(var(--paper-subtle));
 }
 
 .feed-scroll-area::-webkit-scrollbar {
@@ -45,18 +94,18 @@ body {
 }
 
 .feed-scroll-area::-webkit-scrollbar-track {
-  background: #F2EFE7;
+  background: rgb(var(--paper-subtle));
   border-radius: 9999px;
 }
 
 .feed-scroll-area::-webkit-scrollbar-thumb {
-  background: #B6AE9C;
+  background: rgb(var(--scroll-thumb-hover));
   border-radius: 9999px;
-  border: 2px solid #F2EFE7;
+  border: 2px solid rgb(var(--paper-subtle));
 }
 
 .feed-scroll-area::-webkit-scrollbar-thumb:hover {
-  background: #265339;
+  background: rgb(var(--sage));
 }
 
 @keyframes modalFadeIn {
@@ -85,13 +134,22 @@ body {
   }
 }
 
+/* Icon tints (light mode): forest sage and muted ink */
 .icon-tint-sage {
   filter: invert(26%) sepia(24%) saturate(1196%) hue-rotate(96deg) brightness(94%) contrast(50%);
 }
 
-/* Matches muted dark ink for inactive nav items */
 .icon-tint-muted {
   filter: invert(34%) sepia(10%) saturate(473%) hue-rotate(102deg) brightness(95%) contrast(88%);
+}
+
+/* Icon tints (dark mode): periwinkle accent #8B9CFF and muted #A3ACCB */
+.dark .icon-tint-sage {
+  filter: brightness(0) saturate(100%) invert(48%) sepia(26%) saturate(581%) hue-rotate(195deg) brightness(113%) contrast(194%);
+}
+
+.dark .icon-tint-muted {
+  filter: brightness(0) saturate(100%) invert(68%) sepia(18%) saturate(221%) hue-rotate(189deg) brightness(85%) contrast(172%);
 }
 
 .toast-anim {

@@ -51,7 +51,7 @@ const FALLBACK_MOCK_USERS = [
   {
     id: 'usr-2026-004',
     name: 'Noah Mendoza',
-    studentId: '2024-07105',
+    studentId: '134678',
     email: 'noah.mendoza@gmail.com',
     campusEmail: 'noah.mendoza@campus.edu.ph',
     password: 'campuspass123',
@@ -193,7 +193,6 @@ const state = {
 };
 
 let toastTimer = null;
-let lastUndoAction = null;
 
 async function loadMockUsers() {
   try {
@@ -235,7 +234,7 @@ function getDefaultImageForCategory(category) {
 function getItemVisualHtml(item, boxClass = 'w-16 h-16 rounded-2xl') {
   const title = item && item.title ? item.title : 'Campus item';
   const resolvedSrc = (item && item.imageUrl) || getDefaultImageForCategory(item && item.category);
-  const fallbackPlaceholder = 'https://placehold.co/600x400/E7EFE9/265339?text=Campus+Item';
+  const fallbackPlaceholder = 'data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20400%27%3E%3Crect%20width%3D%27600%27%20height%3D%27400%27%20fill%3D%27%23E7EFE9%27%2F%3E%3Cg%20fill%3D%27%23fff%27%20stroke%3D%27%23265339%27%20stroke-width%3D%2710%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%27200%27%20y%3D%27110%27%20width%3D%27200%27%20height%3D%27160%27%20rx%3D%2716%27%2F%3E%3Ccircle%20cx%3D%27260%27%20cy%3D%27170%27%20r%3D%2718%27%20fill%3D%27%23E7EFE9%27%2F%3E%3Cpath%20d%3D%27M215%20258l60-50%2040%2030%2040-40%2030%2060%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E';
 
   return `
     <div class="${boxClass} bg-paperSubtle border border-line overflow-hidden flex items-center justify-center shrink-0">
@@ -284,24 +283,13 @@ function showToast(msg, action = null) {
 
 function hideToast() {
   const bar = document.getElementById('statusToastBar');
-  const undoBtn = document.getElementById('undoToastBtn');
   if (bar) bar.classList.add('hidden');
-  if (undoBtn) undoBtn.classList.add('hidden');
-  lastUndoAction = null;
   if (toastTimer) {
     clearTimeout(toastTimer);
     toastTimer = null;
   }
 }
 
-document.getElementById('undoToastBtn')?.addEventListener('click', () => {
-  if (typeof lastUndoAction === 'function') {
-    const restoreFn = lastUndoAction;
-    lastUndoAction = null;
-    hideToast();
-    restoreFn();
-  }
-});
 
 function syncSearchQuery(value) {
   state.searchQuery = value;
@@ -445,7 +433,7 @@ function renderCategoryFilters() {
         data-category="${escapeHtml(cat)}"
         class="cat-chip px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap border transition cursor-pointer ${
           active
-            ? 'bg-sage text-white border-sage font-semibold shadow-2xs'
+            ? 'bg-sage text-onSage border-sage font-semibold shadow-2xs'
             : 'bg-paperCard text-inkMuted hover:text-ink border-line hover:bg-paperSubtle'
         }"
       >
@@ -507,7 +495,7 @@ function getFilteredAndSortedItems(sourceList) {
 // =========================================================================
 function renderListingsEmptyState() {
   return `
-    <div class="rounded-3xl border border-dashed border-[#B7C7B9] bg-paperCard/60 px-6 py-16 sm:py-20 text-center flex flex-col items-center justify-center">
+    <div class="rounded-3xl border border-dashed border-lineDashed bg-paperCard/60 px-6 py-16 sm:py-20 text-center flex flex-col items-center justify-center">
       <div class="w-12 h-12 rounded-2xl bg-sageSoft text-sage font-bold flex items-center justify-center mb-4 border border-line">
         📋
       </div>
@@ -518,7 +506,7 @@ function renderListingsEmptyState() {
       <button
         id="emptyPostFirstItemBtn"
         type="button"
-        class="mt-6 px-6 py-3 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+        class="mt-6 px-6 py-3 rounded-xl bg-sage hover:bg-sageHover text-onSage text-sm font-semibold shadow-xs transition cursor-pointer"
       >
         Post your first item
       </button>
@@ -528,7 +516,7 @@ function renderListingsEmptyState() {
 
 function renderSavedEmptyState() {
   return `
-    <div class="rounded-3xl border border-dashed border-[#B7C7B9] bg-paperCard/60 px-6 py-16 sm:py-20 text-center flex flex-col items-center justify-center">
+    <div class="rounded-3xl border border-dashed border-lineDashed bg-paperCard/60 px-6 py-16 sm:py-20 text-center flex flex-col items-center justify-center">
       <div class="w-12 h-12 rounded-2xl bg-sageSoft text-sage font-bold flex items-center justify-center mb-4 border border-line">
         ♡
       </div>
@@ -539,7 +527,7 @@ function renderSavedEmptyState() {
       <button
         id="emptyBrowseAllItemsBtn"
         type="button"
-        class="mt-6 px-6 py-3 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+        class="mt-6 px-6 py-3 rounded-xl bg-sage hover:bg-sageHover text-onSage text-sm font-semibold shadow-xs transition cursor-pointer"
       >
         Browse all items
       </button>
@@ -552,7 +540,7 @@ function renderMatchesView(container) {
 
   if (activeMatches.length === 0) {
     container.innerHTML = `
-      <div class="rounded-3xl border border-dashed border-[#B7C7B9] bg-paperCard/60 px-6 py-14 text-center space-y-3">
+      <div class="rounded-3xl border border-dashed border-lineDashed bg-paperCard/60 px-6 py-14 text-center space-y-3">
         <h3 class="text-xl font-bold text-ink">No campus matches yet</h3>
         <p class="text-sm text-inkMuted max-w-md mx-auto">
           Connect with a peer on any listing in Browse items to start a match and coordinate a campus handoff.
@@ -560,7 +548,7 @@ function renderMatchesView(container) {
         <button
           id="emptyMatchBrowseBtn"
           type="button"
-          class="mt-2 px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold transition cursor-pointer"
+          class="mt-2 px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-onSage text-sm font-semibold transition cursor-pointer"
         >
           Browse items
         </button>
@@ -589,7 +577,7 @@ function renderMatchesView(container) {
               <button
                 type="button"
                 data-match-item-id="${m.itemId}"
-                class="plan-meetup-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                class="plan-meetup-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-onSage text-sm font-semibold shadow-xs transition cursor-pointer"
               >
                 <span>Plan a meetup</span>
                 <span aria-hidden="true">→</span>
@@ -597,7 +585,7 @@ function renderMatchesView(container) {
               <button
                 type="button"
                 data-cancel-match-id="${m.itemId}"
-                class="cancel-match-btn px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-sm font-semibold transition cursor-pointer"
+                class="cancel-match-btn px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-paperHover text-ink text-sm font-semibold transition cursor-pointer"
               >
                 Cancel match
               </button>
@@ -630,7 +618,7 @@ function renderMatchesView(container) {
 function renderMeetupsView(container) {
   if (state.meetups.length === 0) {
     container.innerHTML = `
-      <div class="rounded-3xl border border-dashed border-[#B7C7B9] bg-paperCard/60 px-6 py-14 text-center space-y-2">
+      <div class="rounded-3xl border border-dashed border-lineDashed bg-paperCard/60 px-6 py-14 text-center space-y-2">
         <h3 class="text-xl font-bold text-ink">No meetups scheduled yet</h3>
         <p class="text-sm text-inkMuted">Plan a handoff from your campus matches to see it here.</p>
       </div>
@@ -674,7 +662,7 @@ function renderMeetupsView(container) {
             <button
               type="button"
               data-cancel-meetup-id="${escapeHtml(String(meetup.id))}"
-              class="cancel-meetup-btn mt-12 px-3 py-1.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-ink text-xs font-semibold transition cursor-pointer"
+              class="cancel-meetup-btn mt-12 px-3 py-1.5 rounded-xl bg-paperSubtle hover:bg-paperHover text-ink text-xs font-semibold transition cursor-pointer"
             >
               Cancel meetup
             </button>
@@ -692,13 +680,18 @@ function renderMeetupsView(container) {
   });
 }
 
+const TYPE_TAG_STYLES = {
+  'Borrow': { dot: 'bg-[#2F7DB8]', cls: 'bg-[#E1EEF8] text-[#134B73] border-[#B9D5EC] dark:bg-[#1B3350] dark:text-[#9CC4F0] dark:border-[#2F4F78]' },
+  'Lend': { dot: 'bg-[#2E8B57]', cls: 'bg-[#E1F3E8] text-[#17613A] border-[#B5DEC3] dark:bg-[#1B3A2B] dark:text-[#8FD1A8] dark:border-[#2C5A41]' },
+  'Buy / Sell': { dot: 'bg-[#D98A1F]', cls: 'bg-[#FDF0D9] text-[#7A4A0C] border-[#F0D3A0] dark:bg-[#3A2D14] dark:text-[#F0C878] dark:border-[#5A4520]' }
+};
+
 function renderItemCard(item) {
   const isSaved = state.savedItemIds.includes(item.id);
   const displayType = item.listingSubType === 'Lend' ? 'Lend' : item.type;
   const isBorrowOrLend = displayType === 'Borrow' || displayType === 'Lend';
-  const badgeLabel = isBorrowOrLend
-    ? displayType
-    : `Buy / Sell · ₱${Number(item.price || 0).toLocaleString()}`;
+  const tagStyle = TYPE_TAG_STYLES[displayType] || TYPE_TAG_STYLES['Buy / Sell'];
+  const priceText = isBorrowOrLend ? '' : `₱${Number(item.price || 0).toLocaleString()}`;
 
   return `
     <article
@@ -710,10 +703,10 @@ function renderItemCard(item) {
           ${getItemVisualHtml(item, 'w-full h-36 sm:h-40 rounded-2xl')}
 
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold shadow-2xs ${
-              isBorrowOrLend ? 'bg-sageSoft text-sage' : 'bg-[#FDF3E3] text-[#8A5314]'
-            }">
-              ${escapeHtml(badgeLabel)}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold shadow-2xs ${tagStyle.cls}">
+              <span class="w-1.5 h-1.5 rounded-full ${tagStyle.dot}" aria-hidden="true"></span>
+              <span>${escapeHtml(displayType)}</span>
+              ${priceText ? `<span class="font-extrabold">· ${escapeHtml(priceText)}</span>` : ''}
             </span>
             <button
               type="button"
@@ -752,7 +745,7 @@ function renderItemCard(item) {
         <button
           type="button"
           data-request-id="${item.id}"
-          class="request-item-btn px-3.5 py-2 rounded-xl bg-sage hover:bg-sageHover text-white font-semibold shrink-0 transition cursor-pointer"
+          class="request-item-btn px-3.5 py-2 rounded-xl bg-sage hover:bg-sageHover text-onSage font-semibold shrink-0 transition cursor-pointer"
         >
           ${displayType === 'Borrow' ? 'Match/Offer item' : displayType === 'Lend' ? 'Request borrow' : 'Inquire'}
         </button>
@@ -796,7 +789,7 @@ function renderItems() {
           <button
             type="button"
             data-delete-listing-id="${item.id}"
-            class="delete-listing-btn w-full px-4 py-2.5 rounded-xl border border-line bg-paperCard hover:bg-paperSubtle text-red-600 text-sm font-semibold transition cursor-pointer"
+            class="delete-listing-btn w-full px-4 py-2.5 rounded-xl border border-line bg-paperCard hover:bg-paperSubtle text-red-600 dark:text-red-400 text-sm font-semibold transition cursor-pointer"
           >
             Delete listing
           </button>
@@ -850,7 +843,7 @@ function renderItems() {
         <button
           id="resetFiltersBtn"
           type="button"
-          class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-white text-xs font-semibold transition cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs font-semibold transition cursor-pointer"
         >
           Reset filters
         </button>
@@ -895,7 +888,9 @@ function dismissItemAndMatch(item) {
 
   showToast(
     `"${item.title}" removed from active view and added to Campus Matches.`,
-    () => {
+    {
+      label: 'Undo',
+      onClick: () => {
       state.dismissedItemIds = state.dismissedItemIds.filter(id => id !== item.id);
       if (!wasMatched) {
         state.matchedItemIds = state.matchedItemIds.filter(id => id !== item.id);
@@ -905,6 +900,7 @@ function dismissItemAndMatch(item) {
       }
       renderAll();
       showToast(`Restored "${item.title}".`);
+      }
     }
   );
 }
@@ -984,7 +980,7 @@ function renderAuthButton() {
 
   if (state.currentUser) {
     btn.textContent = state.currentUser.name;
-    btn.className = 'px-3.5 py-2 rounded-xl bg-sageSoft hover:bg-[#D7E6DC] border border-sage/25 text-xs sm:text-sm font-semibold text-sage transition cursor-pointer whitespace-nowrap';
+    btn.className = 'px-3.5 py-2 rounded-xl bg-sageSoft hover:bg-sageSoftHover border border-sage/25 text-xs sm:text-sm font-semibold text-sage transition cursor-pointer whitespace-nowrap';
   } else {
     btn.textContent = 'Sign in';
     btn.className = 'px-3.5 py-2 rounded-xl bg-paperCard hover:bg-paperSubtle border border-line text-xs sm:text-sm font-semibold text-ink transition cursor-pointer whitespace-nowrap';
@@ -1173,7 +1169,7 @@ function openPostItemModal() {
           <input
             id="postSpotInput"
             type="text"
-            value="Main Library, entrance"
+            placeholder="e.g., Main Library, entrance"
             class="w-full rounded-xl bg-paper/70 border border-line px-3.5 py-2.5 text-sm text-ink placeholder-inkMuted/75 focus:outline-none focus:border-sage focus:bg-paperCard transition"
           />
         </div>
@@ -1214,7 +1210,7 @@ function openPostItemModal() {
               type="button"
               id="removePhotoBtn"
               aria-label="Remove selected photo"
-              class="${hasPhoto ? '' : 'hidden'} text-xs font-semibold text-inkMuted hover:text-red-600 px-2 py-1 rounded-lg hover:bg-paperCard transition cursor-pointer shrink-0"
+              class="${hasPhoto ? '' : 'hidden'} text-xs font-semibold text-inkMuted hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded-lg hover:bg-paperCard transition cursor-pointer shrink-0"
             >
               Remove
             </button>
@@ -1241,7 +1237,7 @@ function openPostItemModal() {
           </div>
         </div>
 
-        <p id="postErrMsg" class="hidden text-xs font-medium text-red-600"></p>
+        <p id="postErrMsg" class="hidden text-xs font-medium text-red-600 dark:text-red-400"></p>
 
         <div class="flex items-center justify-end gap-4 pt-3">
           <button
@@ -1254,7 +1250,7 @@ function openPostItemModal() {
           <button
             type="submit"
             id="submitPostBtn"
-            class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
           >
             Publish
           </button>
@@ -1508,8 +1504,8 @@ function openItemDetailModal(item) {
     </div>
 
     <div class="flex flex-wrap justify-end gap-2 mt-6">
-      <button type="button" id="closeDetailBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-xs font-semibold text-ink cursor-pointer">Close</button>
-      <button type="button" id="connectMatchBtn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-white text-xs font-semibold cursor-pointer">
+      <button type="button" id="closeDetailBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-paperHover text-xs font-semibold text-ink cursor-pointer">Close</button>
+      <button type="button" id="connectMatchBtn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs font-semibold cursor-pointer">
         Connect &amp; match
       </button>
     </div>
@@ -1576,36 +1572,75 @@ function cancelMatch(itemId) {
   });
 }
 
-function removeMatch(itemId) {
-  const match = state.matches.find(m => m.itemId === itemId);
-  if (!match) return null;
-  const removedMeetups = state.meetups.filter(m => m.title === match.title);
-  state.matchedItemIds = state.matchedItemIds.filter(id => id !== itemId);
-  state.matches = state.matches.filter(m => m.itemId !== itemId);
-  state.meetups = state.meetups.filter(m => m.title !== match.title);
-  return { match, removedMeetups };
-}
+function openCancelMeetupModal(meetup) {
+  openModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-extrabold text-ink">Cancel meetup</h3>
+      <button type="button" id="closeCancelMeetupX" aria-label="Close modal" class="text-inkMuted hover:text-ink px-2 py-1 rounded-lg hover:bg-paperSubtle cursor-pointer">✕</button>
+    </div>
+    <p class="text-xs sm:text-sm text-inkMuted mb-4">
+      You are cancelling your meetup for <strong class="text-ink">${escapeHtml(meetup.title)}</strong> with <strong class="text-ink">${escapeHtml(meetup.peerName)}</strong>.
+    </p>
+    <div>
+      <label for="cancelReasonInput" class="block text-sm font-semibold text-ink mb-2">Why are you cancelling this meetup?</label>
+      <textarea
+        id="cancelReasonInput"
+        rows="4"
+        maxlength="300"
+        placeholder="Type your reason here"
+        class="w-full rounded-xl bg-paper border border-line px-3 py-2.5 text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-sage resize-none"
+      ></textarea>
+      <div class="flex items-center justify-between mt-1">
+        <p id="cancelReasonErr" class="hidden text-xs font-medium text-red-600 dark:text-red-400">Please tell us why you are cancelling.</p>
+        <p id="cancelReasonCount" class="ml-auto text-[11px] text-inkMuted">0 / 300</p>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button type="button" id="keepMeetupBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-paperHover text-xs font-semibold text-ink cursor-pointer">Keep meetup</button>
+      <button type="button" id="confirmCancelMeetupBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Cancel meetup</button>
+    </div>
+  `);
 
-function restoreMatch(saved) {
-  state.matchedItemIds.push(saved.match.itemId);
-  state.matches.unshift(saved.match);
-  state.meetups = [...saved.removedMeetups, ...state.meetups];
-}
+  const reasonInput = document.getElementById('cancelReasonInput');
+  const errEl = document.getElementById('cancelReasonErr');
+  const countEl = document.getElementById('cancelReasonCount');
 
-function cancelMatch(itemId) {
-  const saved = removeMatch(itemId);
-  if (!saved) return;
-  renderAll();
-  showToast(`Cancelled match for "${saved.match.title}"`, {
-    label: 'Undo',
-    onClick: () => {
-      restoreMatch(saved);
-      renderAll();
-      showToast(`Restored match for "${saved.match.title}"`);
+  reasonInput.addEventListener('input', () => {
+    countEl.textContent = `${reasonInput.value.length} / 300`;
+    errEl.classList.add('hidden');
+  });
+
+  document.getElementById('closeCancelMeetupX').addEventListener('click', closeModal);
+  document.getElementById('keepMeetupBtn').addEventListener('click', closeModal);
+
+  document.getElementById('confirmCancelMeetupBtn').addEventListener('click', () => {
+    const reason = reasonInput.value.trim();
+    if (!reason) {
+      errEl.classList.remove('hidden');
+      reasonInput.focus();
+      return;
     }
+
+    const index = state.meetups.findIndex(m => m.id === meetup.id);
+    state.meetups = state.meetups.filter(m => m.id !== meetup.id);
+
+    const record = { ...meetup, cancelReason: reason, cancelledAt: new Date().toISOString() };
+    state.cancelledMeetups = state.cancelledMeetups || [];
+    state.cancelledMeetups.push(record);
+
+    closeModal();
+    renderAll();
+    showToast(`Meetup cancelled for "${meetup.title}"`, {
+      label: 'Undo',
+      onClick: () => {
+        state.cancelledMeetups = state.cancelledMeetups.filter(r => r !== record);
+        state.meetups.splice(Math.max(index, 0), 0, meetup);
+        renderAll();
+        showToast(`Meetup restored for "${meetup.title}"`);
+      }
+    });
   });
 }
-
 
 function openPlanMeetupModal(matchObj) {
   openModal(`
@@ -1627,8 +1662,8 @@ function openPlanMeetupModal(matchObj) {
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-6">
-      <button type="button" id="cancelMeetupBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] text-xs font-semibold text-ink cursor-pointer">Cancel</button>
-      <button type="button" id="confirmMeetupBtn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-white text-xs font-semibold cursor-pointer">Confirm meetup</button>
+      <button type="button" id="cancelMeetupBtn" class="px-4 py-2 rounded-xl bg-paperSubtle hover:bg-paperHover text-xs font-semibold text-ink cursor-pointer">Cancel</button>
+      <button type="button" id="confirmMeetupBtn" class="px-4 py-2 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs font-semibold cursor-pointer">Confirm meetup</button>
     </div>
   `);
 
@@ -1699,7 +1734,7 @@ function openAuthModal() {
       </div>
 
       <div class="flex items-center justify-end gap-2.5 mt-6">
-        <button type="button" id="closeAuthBtn" class="px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] border border-line text-xs font-semibold text-ink transition cursor-pointer">
+        <button type="button" id="closeAuthBtn" class="px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-paperHover border border-line text-xs font-semibold text-ink transition cursor-pointer">
           Done
         </button>
         <button type="button" id="signOutBtn" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition cursor-pointer">
@@ -1787,7 +1822,7 @@ function openAuthModal() {
         </div>
       </div>
 
-      <p id="authErrMsg" class="hidden text-xs font-medium text-red-600"></p>
+      <p id="authErrMsg" class="hidden text-xs font-medium text-red-600 dark:text-red-400"></p>
 
       <div class="flex items-center justify-end gap-4 pt-3">
         <button
@@ -1800,7 +1835,7 @@ function openAuthModal() {
         <button
           type="submit"
           id="submitSignInBtn"
-          class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+          class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
         >
           Sign In
         </button>
@@ -2013,3 +2048,51 @@ loadMockUsers().finally(() => {
   syncSpaceModeUI();
   renderAll();
 });
+
+// ---------- Light / dark theme ----------
+const THEME_KEY = 'hulambai-theme';
+
+function getSavedTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === 'dark' || t === 'light' ? t : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyTheme(theme, save = true) {
+  const dark = theme === 'dark';
+  document.documentElement.classList.toggle('dark', dark);
+
+  if (save) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+    const active = btn.getAttribute('data-theme-choice') === theme;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = 'theme-choice px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ' +
+      (active ? 'bg-paperCard text-sage shadow-2xs border border-line/60' : 'text-inkMuted hover:text-ink');
+  });
+
+  const toggle = document.getElementById('themeToggleBtn');
+  if (toggle) {
+    toggle.textContent = dark ? '☀' : '☾';
+    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+}
+
+function initTheme() {
+  // Always start in light mode on load
+  applyTheme('light', false);
+
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice')));
+  });
+  document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+  });
+}
+
+initTheme();

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Always start in light mode (the dark toggle still works during the session) -->
   <title>HulamBai — Campus Borrow, Lend &amp; Exchange</title>
   <!-- Tailwind CSS via CDN for responsive layout, spacing, and visual styling -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,25 +14,30 @@
   <!-- Design tokens for warm paper (#FAF8F3) and forest sage (#265339) theme -->
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
           },
           colors: {
-            paper: '#FAF8F3',
-            paperCard: '#FFFFFF',
-            paperSubtle: '#F2EFE7',
-            sage: '#265339',
-            sageHover: '#1D422C',
-            sageSoft: '#E7EFE9',
-            ink: '#18211C',
-            inkMuted: '#5B6760',
-            line: '#E4DFD3',
+            paper: 'rgb(var(--paper) / <alpha-value>)',
+            paperCard: 'rgb(var(--paper-card) / <alpha-value>)',
+            paperSubtle: 'rgb(var(--paper-subtle) / <alpha-value>)',
+            paperHover: 'rgb(var(--paper-hover) / <alpha-value>)',
+            sage: 'rgb(var(--sage) / <alpha-value>)',
+            sageHover: 'rgb(var(--sage-hover) / <alpha-value>)',
+            sageSoft: 'rgb(var(--sage-soft) / <alpha-value>)',
+            sageSoftHover: 'rgb(var(--sage-soft-hover) / <alpha-value>)',
+            onSage: 'rgb(var(--on-sage) / <alpha-value>)',
+            ink: 'rgb(var(--ink) / <alpha-value>)',
+            inkMuted: 'rgb(var(--ink-muted) / <alpha-value>)',
+            line: 'rgb(var(--line) / <alpha-value>)',
+            lineDashed: 'rgb(var(--line-dashed) / <alpha-value>)',
           },
           boxShadow: {
-            xs: '0 1px 2px 0 rgba(24, 33, 28, 0.04)',
-            card: '0 6px 24px -6px rgba(24, 33, 28, 0.06), 0 2px 6px -1px rgba(24, 33, 28, 0.03)',
+            xs: '0 1px 2px 0 rgb(var(--shadow-rgb) / var(--shadow-a1))',
+            card: '0 6px 24px -6px rgb(var(--shadow-rgb) / var(--shadow-a2)), 0 2px 6px -1px rgb(var(--shadow-rgb) / var(--shadow-a3))',
           }
         }
       }
@@ -105,9 +111,17 @@
       <!-- Right: + Post Item CTA + Sign In / Active User Button -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Switch to dark mode"
+          class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl border border-line bg-paperCard hover:bg-paperSubtle text-ink text-base transition cursor-pointer"
+        >
+          ☾
+        </button>
+        <button
           id="openPostModalBtn"
           type="button"
-          class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-sage hover:bg-sageHover text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer whitespace-nowrap"
+          class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-sage hover:bg-sageHover text-onSage text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer whitespace-nowrap"
         >
           + Post item
         </button>
@@ -242,6 +256,14 @@
             Meet at busy campus spots like the Main Library entrance or Student Center lobby during daylight hours.
           </p>
         </div>
+
+        <div class="rounded-2xl bg-paperCard border border-line p-4 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-inkMuted">Appearance</div>
+          <div class="grid grid-cols-2 gap-1 rounded-xl bg-paperSubtle p-1" role="group" aria-label="Color theme">
+            <button type="button" data-theme-choice="light" aria-pressed="true" class="theme-choice px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">☀ Light</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false" class="theme-choice px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">☾ Dark</button>
+          </div>
+        </div>
       </div>
     </aside>
 
@@ -269,14 +291,14 @@
               <button
                 id="heroBrowseBtn"
                 type="button"
-                class="px-4 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                class="px-4 py-2.5 rounded-xl bg-sage hover:bg-sageHover text-onSage text-sm font-semibold shadow-xs transition cursor-pointer"
               >
                 Browse items
               </button>
               <button
                 id="heroPostBtn"
                 type="button"
-                class="px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] border border-line text-ink text-sm font-semibold transition cursor-pointer"
+                class="px-4 py-2.5 rounded-xl bg-paperSubtle hover:bg-paperHover border border-line text-ink text-sm font-semibold transition cursor-pointer"
               >
                 List an item
               </button>
@@ -430,7 +452,7 @@
           <button
             id="viewAllMeetupsBtn"
             type="button"
-            class="w-full py-2 px-3 rounded-xl bg-paperSubtle hover:bg-[#E7E2D6] border border-line text-xs font-semibold text-ink transition cursor-pointer"
+            class="w-full py-2 px-3 rounded-xl bg-paperSubtle hover:bg-paperHover border border-line text-xs font-semibold text-ink transition cursor-pointer"
           >
             View all meetups
           </button>
@@ -461,7 +483,7 @@
     id="scrollTopBtn"
     type="button"
     aria-label="Scroll to top"
-    class="hidden fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-sage hover:bg-sageHover text-white shadow-lg flex items-center justify-center text-base font-bold transition cursor-pointer"
+    class="hidden fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-sage hover:bg-sageHover text-onSage shadow-lg flex items-center justify-center text-base font-bold transition cursor-pointer"
   >
     ↑
   </button>
